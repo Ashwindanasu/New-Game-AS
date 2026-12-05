@@ -162,10 +162,14 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 #score .s .nm{overflow:hidden;text-overflow:ellipsis;max-width:110px}
 #score .s.me{color:var(--acc)}
 #score .s b{margin-left:auto;padding-left:10px}
-#toast{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:clamp(18px,3.4vw,32px);font-weight:900;text-align:center;text-shadow:0 4px 20px rgba(0,0,0,.85);opacity:0;transition:opacity .3s;width:min(50vw,600px);white-space:pre-line}
+#toast{font-size:clamp(14px,2.3vw,20px);font-weight:900;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.8);background:rgba(10,8,26,.72);border:1px solid var(--line);padding:6px 14px;border-radius:14px;max-width:100%;white-space:pre-line;display:none}
+#toast.on{display:block;animation:pop .3s ease}
+/* round over: the result box replaces the corner boxes, so nothing sits on top of each other */
+#hud.ended .hudL,#hud.ended .hudR,#hud.ended .hudB{display:none}
 #stamina{width:170px;max-width:100%;height:7px;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
 #stamina div{height:100%;width:100%;background:linear-gradient(90deg,#4fc3f7,#81e1ff)}
-#help{position:absolute;bottom:max(10px,var(--sb));left:max(10px,var(--sl));font-size:12px;color:#dde;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;line-height:1.5;max-width:30vw}
+#help{position:absolute;bottom:max(10px,var(--sb));left:max(10px,var(--sl));font-size:12px;color:#dde;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;line-height:1.5;max-width:26vw}
+@media (max-width:900px){#help{display:none}}
 #lockHint{font-size:13px;background:rgba(0,0,0,.5);padding:5px 12px;border-radius:8px;white-space:nowrap}
 #crInd{font-size:12px;font-weight:800;background:rgba(255,204,51,.88);color:#111;padding:2px 10px;border-radius:8px;display:none}
 #crInd.on{display:block}
@@ -484,8 +488,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
     <button id="leaveBtn" class="sec">✖ Leave</button>
     <div id="score"></div>
   </div>
-  <div id="toast"></div>
   <div class="hudB">
+    <div id="toast"></div>
     <div id="lockHint">🖱 Click the screen to look around</div>
     <div id="hidInd"></div>
     <div id="crInd">🧎 Crouching</div>
@@ -2265,7 +2269,7 @@ function onPhaseChange(old, ph) {
   if (ph === 'hide') {
     const where = `
 📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}`;
-    if (role === 'seeker') toast('😈 You are the SEEKER!' + where, '#ff6b6b');
+    if (role === 'seeker') { /* the eyes-closed screen already shows this */ }
     else toast('🙈 HIDE! Find a good spot fast!' + where, '#7CFC9A');
     beep(520, 0.2);
   } else if (ph === 'seek') {
@@ -2318,9 +2322,9 @@ let toastT = 0;
 function toast(m, color = '#fff') {
   if (seenRecently('t' + m, 8000)) return;
   const t = $('toast');
-  t.textContent = m; t.style.color = color; t.style.opacity = '1';
+  t.textContent = m; t.style.color = color; t.classList.add('on');
   clearTimeout(toastT);
-  toastT = setTimeout(() => { t.style.opacity = '0'; }, 2600);
+  toastT = setTimeout(() => { t.classList.remove('on'); }, 2600);
 }
 function caughtFx() { toast('😵 Caught! Now YOU are a seeker 😈', '#ff6b6b'); beep(200, 0.35, 'sawtooth', 0.06); }
 function catchFx(name) { toast('🎯 Caught ' + (name || 'one') + '! +1', '#ffcc33'); beep(990, 0.15, 'square', 0.05); }
@@ -2518,6 +2522,7 @@ function updateHud(dt) {
   $('lockHint').classList.toggle('hidden', isTouch || !!document.pointerLockElement || G.phase === 'end');
   const end = G.phase === 'end';
   $('endScr').classList.toggle('hidden', !end);
+  $('hud').classList.toggle('ended', end);
   if (end) {
     $('endTitle').textContent = G.win === 'hiders' ? '🙈 Hiders Win!' : '😈 Seekers Win!';
     $('endSub').textContent = !seeker ? 'You survived! +3 points 🎉' : (G.win === 'seekers' ? 'Great hunting! 😈' : 'They escaped this time…');
