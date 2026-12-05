@@ -1,0 +1,19 @@
+HideSeek3D - VS Code Extensions
+
+தேவையான extension:
+1. Live Server
+   Publisher: Ritwick Dey
+   Extension ID: ritwickdey.LiveServer
+   index.html-ஐ local web server மூலம் திறந்து game-ஐ browser-ல் இயக்க உதவும்.
+
+விருப்பமானது:
+2. Prettier - Code formatter
+   Publisher: Prettier
+   Extension ID: esbenp.prettier-vscode
+   HTML, CSS, JavaScript code-ஐ format செய்ய உதவும். Game இயக்க இது தேவையில்லை.
+
+குறிப்பு:
+- HTML, CSS, JavaScript-க்கு VS Code-ல் கூடுதல் extension கட்டாயமில்லை.
+- Three.js மற்றும் PeerJS CDN வழியாக index.html-ல் ஏற்கனவே ஏற்றப்படுகின்றன;
+  அவற்றை VS Code extension ஆக download செய்ய வேண்டியதில்லை.
+- CDN libraries பயன்படுத்தப்படுவதால் game-ஐ இயக்க இணைய இணைப்பு தேவை.
