@@ -223,6 +223,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 #rotate .ph{font-size:70px;animation:rot 1.8s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+body.portrait #rotate{display:flex}
 
 /* ============ phones in landscape: short screens ============ */
 @media (max-height:540px){
@@ -926,7 +927,7 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
 <div id="rotate">
   <div class="ph">📱</div>
   <div style="font-size:20px;font-weight:800">Rotate your phone</div>
-  <div style="color:#b4bbe0">Hide &amp; Seek 3D is played in landscape (horizontal) mode.</div>
+  <div style="color:#b4bbe0" id="rotMsg">Hide &amp; Seek 3D is played in landscape (horizontal) mode.</div>
   <button id="rotateBtn">↻ Play in landscape</button>
 </div>
 
@@ -2484,7 +2485,7 @@ function stepBody(b, wx, wz, speed, jump, dt) {
   b.x = clamp(b.x, -HALF + 0.6, HALF - 0.6); b.z = clamp(b.z, -HALF + 0.6, HALF - 0.6); // never jump out of the map
   if (jump && b.onGround && !b.crouch) { b.vy = CFG.JUMP; b.onGround = false; }
   const prevY = b.y, h = bodyH(b);
-  b.vy -= CFG.GRAV * (G.lowGrav ? 0.33 : 1) * dt; // 🪐 low-gravity games: jumps go 3x higher
+  b.vy -= CFG.GRAV * dt;
   b.y += b.vy * dt;
   if (b.vy > 0) { // bump head on ceilings (container roofs, tables)
     for (const c of colliders) if (c.bottom >= prevY + h - 0.05 && b.y + h > c.bottom && overXZ(b, c, CFG.R * 0.8)) { b.y = c.bottom - h; b.vy = 0; }
@@ -3298,7 +3299,7 @@ function sendState() {
   const nl = G.order && G.round < CFG.GAMES ? G.order[G.round] : -1;
   broadcast({ t: 's', ph: G.phase, tl: Math.round(G.timeLeft * 10) / 10, rd: G.round, win: G.win, pl,
     sd: G.roundSeed, loc: G.loc, ns, nl, ch: G.champ, lk: [...G.likes], nt: G.night, nn: G.nightNow ? 1 : 0, md: G.mode, st: G.seekTeam, sk: G.skips.size, so: humanCount(),
-    bx: G.boxes, tr: trapList(), dc: decoyList(), ja: G.jail, lg: G.lowGrav ? 1 : 0, wx: G.weather });
+    bx: G.boxes, tr: trapList(), dc: decoyList(), ja: G.jail, wx: G.weather });
   if (G.phase === 'lobby') renderLobby();
   if (G.phase === 'final') renderFinal();
 }
@@ -3330,7 +3331,6 @@ function startRound() {
   G.roundSeed = ((G.matchSeed + G.round * 7919) | 0) || 1;
   G.skips = new Set();
   G.nightNow = G.night === 'all' || (G.night === 'mix' && G.round % 3 === 0); // 🌙 every 3rd game is a night game
-  G.lowGrav = G.round > 1 && Math.random() < 0.25;                              // 🪐 surprise: low gravity
   G.weather = pickWeather(G.order[(G.round - 1) % G.order.length]);              // 🌧️ ❄️ ⛈️ on outdoor maps
   fadeFlash();
   buildMap(G.roundSeed, G.loc);
@@ -3350,7 +3350,7 @@ function startRound() {
     if (p.bot) Object.assign(p, { vy: 0, onGround: true, tgt: null, chase: null, stuck: 0, bias: null, mem: 0, crouch: false, dgWant: '' });
   }
   funRoundStart();
-  broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r, nn: G.nightNow ? 1 : 0, lg: G.lowGrav ? 1 : 0, wx: G.weather });
+  broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r, nn: G.nightNow ? 1 : 0, wx: G.weather });
   teleport(sp[G.myId]);
   setPhase('hide', CFG.HIDE);
 }
@@ -3898,7 +3898,7 @@ function shopTap(id) {
 showCoins();
 
 /* =========================================================
-   🪐 LOW GRAVITY • 🔒 JAIL • 🌧️ WEATHER • 🐶 PETS
+   🔒 JAIL • 🌧️ WEATHER • 🐶 PETS
    ========================================================= */
 const WX_NAME = { rain: '🌧️ Rain', snow: '❄️ Snow', storm: '⛈️ Thunderstorm' };
 const OUTDOOR_LOCS = [2, 3, 4, 5]; // School, Village, Port, House (garden) — weather only where there is sky
@@ -3910,7 +3910,6 @@ function pickWeather(loc) {
 function roundTags(sep, caps) {
   const t = [];
   if (G.nightNow) t.push(caps ? '🌙 NIGHT' : '🌙 Night game');
-  if (G.lowGrav) t.push(caps ? '🪐 LOW GRAVITY — jump super high!' : '🪐 Low gravity');
   if (G.weather) t.push(WX_NAME[G.weather]);
   if (!t.length) return '';
   return caps ? sep + t.join(sep) : t.join(sep) + sep;
@@ -4135,7 +4134,7 @@ function clientOnData(d) {
       break;
     }
     case 'round': {
-      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false; G.nightNow = !!d.nn; G.lowGrav = !!d.lg; G.weather = WX_NAME[d.wx] ? d.wx : ''; G.jail = null;
+      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false; G.nightNow = !!d.nn; G.weather = WX_NAME[d.wx] ? d.wx : ''; G.jail = null;
       if (d.sd) { fadeFlash(); buildMap(d.sd, d.loc); }
       for (const id in d.r || {}) { const p = G.players.get(id); if (p) p.role = d.r[id]; }
       if (d.sp && d.sp[G.myId]) teleport(d.sp[G.myId]);
@@ -4152,7 +4151,7 @@ function applyState(d) {
   G.loc = d.loc | 0; G.nextNames = d.ns || []; G.nextLoc = d.nl == null ? -1 : d.nl;
   G.champ = d.ch || null; G.likes = new Set(d.lk || []);
   G.night = ['off', 'mix', 'all'].includes(d.nt) ? d.nt : 'mix'; G.nightNow = !!d.nn;
-  G.jail = Array.isArray(d.ja) ? d.ja : null; G.lowGrav = !!d.lg; G.weather = WX_NAME[d.wx] ? d.wx : '';
+  G.jail = Array.isArray(d.ja) ? d.ja : null; G.weather = WX_NAME[d.wx] ? d.wx : '';
   G.boxes = Array.isArray(d.bx) ? d.bx : []; G.trapsL = Array.isArray(d.tr) ? d.tr : []; G.decoysL = Array.isArray(d.dc) ? d.dc : [];
   G.mode = d.md === 'team' ? 'team' : 'solo'; G.seekTeam = d.st ? 1 : 0; G.skipN = d.sk | 0; G.skipOf = d.so | 0;
   if (d.sd && d.ph !== 'lobby' && d.ph !== 'final') buildMap(d.sd, d.loc);
@@ -4858,7 +4857,7 @@ function renderRules() {
     r('👥', '<b>Teams</b> (host picks it in the room): 🔴 Red vs 🔵 Blue take turns — one team seeks, the other hides. Caught = out until the next game. Tap <b>⇄</b> to swap teams.') +
     r('🌙', '<b>Night games</b>: the map goes dark and every seeker carries a <b>🔦 torch</b>. Hiders — stay out of the beam!') +
     r('🔒', '<b>Jail break</b> (Teams): caught players go to <b>jail</b>. Run into the jail to <b>free your whole team</b> (+2 points)!') +
-    r('🪐', '<b>Surprise games</b>: sometimes <b>low gravity</b> (jump super high!), and outdoors 🌧️ rain, ❄️ snow or ⛈️ thunder.') +
+    r('🌦️', '<b>Weather</b>: outdoor maps sometimes get 🌧️ rain, ❄️ snow or ⛈️ thunder.') +
     r('🐶', '<b>Pets</b>: buy a 🐶 puppy, 🐱 kitty or 👻 ghost in the Shop — it follows you everywhere (careful, it can give away your hiding spot!).') +
     r('📢', `<b>Taunt</b> (${isTouch ? 'tap 📢' : 'press T'}): make a funny sound — <b>+1 point</b> (max 3 per game), but the seeker hears where you are!`) +
     r('🎁', '<b>Power-up boxes</b>: 👟 speed • 👻 invisible • 🧍 decoy • 🧊 freeze trap • 📡 radar (seekers). Just run into a <b>?</b> box!') +
@@ -5007,6 +5006,25 @@ $('navPlay').onclick = $('whyPlay').onclick = () => $('createBtn').click();
 { const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.18 });
   document.querySelectorAll('#menu .up').forEach((el) => io.observe(el)); }
 
+/* ---------- 🔊 a soft "pop" whenever you pick something on the menus ---------- */
+const UI_SEL = '#menu button, #menu a, #menu input, #avatarScr button, #avatarScr .sw, #avatarScr .chip, #avatarScr .ofCard, #avatarScr .shopItem, ' +
+  '#lobby button, #rules button, #askBox button, #finalScr button, #rotate button, #discScr button, #btnEditBar button';
+function uiClick() {
+  try {
+    getCtx();
+    const play = () => {
+      const t = actx.currentTime + 0.005, o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.05);
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(1760, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      o.connect(g); o2.connect(g); g.connect(actx.destination);
+      o.start(t); o2.start(t); o.stop(t + 0.1); o2.stop(t + 0.1);
+    };
+    if (actx.state === 'running') play(); else actx.resume().then(play).catch(() => {});
+  } catch (e) {}
+}
+addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest(UI_SEL); if (el && !el.disabled) uiClick(); }, true);
+
 /* ---------- landscape on phones: fullscreen + orientation lock (Android); overlay asks iOS users to rotate ---------- */
 async function goLandscape() {
   if (!isTouch) return;
@@ -5028,9 +5046,22 @@ $('nameIn').value = myName;
 updateStageName();
 const urlRoom = new URLSearchParams(location.search).get('room');
 if (urlRoom) $('codeIn').value = urlRoom.toUpperCase().slice(0, 5);
-$('createBtn').onclick = createRoom;
-$('joinBtn').onclick = joinRoom;
-$('codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(); });
+// phones must be sideways before going in: in portrait the action waits, and runs by itself once the phone is turned
+const isPortrait = () => isTouch && innerHeight > innerWidth;
+let afterRotate = null;
+function checkOrient() {
+  const port = isPortrait();
+  document.body.classList.toggle('portrait', port);
+  $('rotMsg').textContent = afterRotate ? 'Turn your phone sideways — the game starts as soon as you do!' : 'Hide & Seek 3D is played in landscape (horizontal) mode.';
+  if (!port && afterRotate) { const f = afterRotate; afterRotate = null; setTimeout(f, 250); }
+}
+const landscapeFirst = (fn) => () => { if (isPortrait()) { afterRotate = fn; goLandscape(); checkOrient(); return; } fn(); };
+addEventListener('resize', checkOrient);
+addEventListener('orientationchange', () => setTimeout(checkOrient, 200));
+checkOrient();
+$('createBtn').onclick = landscapeFirst(createRoom);
+$('joinBtn').onclick = landscapeFirst(joinRoom);
+$('codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') landscapeFirst(joinRoom)(); });
 $('addBot').onclick = addBot;
 $('remBot').onclick = removeBot;
 $('startBtn').onclick = () => { if (rulesSeen) startGame(); else showRules(startGame); }; // rules pop up before the first game
