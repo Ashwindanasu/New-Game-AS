@@ -692,6 +692,8 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
 .shopItem.on span{color:var(--acc)}
 #avTabs .tab{padding:9px 4px}
 @media (max-height:540px){.shopItem{padding:6px 3px}.shopItem i{font-size:22px}#avTabs .tab{padding:7px 3px;font-size:11px}}
+/* ⛈️ lightning flash */
+#wxFlash{position:fixed;inset:0;z-index:4;pointer-events:none;background:#eef4ff;opacity:0}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -1037,6 +1039,7 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
   <div class="tbtn" id="chatBtn"><i>💬</i><span>CHAT</span></div>
 </div>
 <div id="qcPanel" class="hidden"></div>
+<div id="wxFlash"></div>
 <div id="replay"><div class="bar top"></div><div class="bar bot"></div><div class="rTitle">🎬 How you got caught</div><div class="rTag"><i></i>REPLAY</div><div class="rSkip">TAP TO SKIP ›</div></div>
 <div id="btnEdit"></div>
 <div id="btnEditBar">
@@ -1121,7 +1124,7 @@ const CAPCOLS = ['#e53935', '#1e88e5', '#212121', '#fdd835', '#ffffff', '#43a047
 const GLASSES = ['none', '#111111', '#1e88e5', '#ff4fa3', '#ffb300', '#43a047'];
 const GLASS_NAMES = ['❌ None', '🕶 Black', '🔵 Blue', '💗 Pink', '🟡 Gold', '🟢 Green'];
 const DEFAULT_LOOK = 'm11000000';
-const validLook = (s) => typeof s === 'string' && /^[mf]\d{7,11}$/.test(s);
+const validLook = (s) => typeof s === 'string' && /^[mf]\d{7,12}$/.test(s);
 const lookArr = (s) => (validLook(s) ? s : DEFAULT_LOOK).split('');
 const randomLook = () => {
   const r = (a) => (Math.random() * a.length) | 0;
@@ -2478,9 +2481,10 @@ function stepBody(b, wx, wz, speed, jump, dt) {
   b.x += wx * speed * dt;
   b.z += wz * speed * dt;
   resolveXZ(b);
+  b.x = clamp(b.x, -HALF + 0.6, HALF - 0.6); b.z = clamp(b.z, -HALF + 0.6, HALF - 0.6); // never jump out of the map
   if (jump && b.onGround && !b.crouch) { b.vy = CFG.JUMP; b.onGround = false; }
   const prevY = b.y, h = bodyH(b);
-  b.vy -= CFG.GRAV * dt;
+  b.vy -= CFG.GRAV * (G.lowGrav ? 0.33 : 1) * dt; // 🪐 low-gravity games: jumps go 3x higher
   b.y += b.vy * dt;
   if (b.vy > 0) { // bump head on ceilings (container roofs, tables)
     for (const c of colliders) if (c.bottom >= prevY + h - 0.05 && b.y + h > c.bottom && overXZ(b, c, CFG.R * 0.8)) { b.y = c.bottom - h; b.vy = 0; }
@@ -2896,9 +2900,9 @@ function updateAvatars(dt) {
   for (const p of G.players.values()) {
     let a = avatars.get(p.id);
     const tk = teamMode() ? (p.team ? 1 : 0) : -1;
-    if (a && (a.name !== p.name || a.color !== p.color || a.look !== p.look || a.tk !== tk)) { scene.remove(a.group); avatars.delete(p.id); a = null; }
+    if (a && (a.name !== p.name || a.color !== p.color || a.look !== p.look || a.tk !== tk)) { scene.remove(a.group); if (a.pet) scene.remove(a.pet.group); avatars.delete(p.id); a = null; }
     if (!a) { a = makeAvatar(p); avatars.set(p.id, a); }
-    a.group.visible = show && !(p.gh && p.id !== G.myId) && !(p.id !== G.myId && (fxBits(p) & 2)); // caught players watch invisibly; 👻 invisible power
+    a.group.visible = show && !(p.gh && !p.jl && p.id !== G.myId) && !(p.id !== G.myId && (fxBits(p) & 2)); // caught players watch invisibly; 👻 invisible power
     if (!show) continue;
     let tr;
     if (p.id === G.myId) { a.group.position.set(me.x, me.y, me.z); tr = me.ry; }
@@ -2933,7 +2937,7 @@ function updateAvatars(dt) {
     const dancing = (p.id === G.myId ? me.dance : p.dn) && a.spd < 0.6 && !airborne && c < 0.5;
     if (dancing) danceRig(a.R, a.R.t, lookX(p.look, 10)); else a.R.head.rotation.z = 0;
     a.tagN.position.y = a.tagS.position.y = 2.2 - 0.62 * c;
-    const seeker = p.role === 'seeker';
+    const seeker = p.role === 'seeker' && !p.jl;
     const dg = seeker ? '' : (p.id === G.myId ? me.dg : p.dg) || '';
     if (a.dgKey !== dg) {
       if (a.dgModel) { a.group.remove(a.dgModel); a.dgModel = null; }
@@ -2951,7 +2955,7 @@ function updateAvatars(dt) {
         hiddenHow({ x: gp.x, y: gp.y, z: gp.z, crouch: !!crouching, dg })) a.tagN.visible = false;
     if (NIGHT.on && !seeker && p.id !== G.myId && myRole === 'seeker' && !torchLit(gp.x, gp.z)) a.tagN.visible = false;
   }
-  for (const [id, a] of avatars) if (!G.players.has(id)) { scene.remove(a.group); avatars.delete(id); }
+  for (const [id, a] of avatars) if (!G.players.has(id)) { scene.remove(a.group); if (a.pet) scene.remove(a.pet.group); avatars.delete(id); }
 }
 
 /* =========================================================
@@ -2996,6 +3000,12 @@ function updateMe(dt) {
   if (fxm & 1) speed *= 1.55; // 👟 speed shoes
   stepBody(me, wx, wz, speed, jumpKey, dt);
   if (touchJump && !me.onGround) touchJump = false; // one tap = one jump
+  if (my.jl && G.jail) { // 🔒 locked in: you can walk around inside the cage only
+    const jx = G.jail[0], jz = G.jail[1];
+    if (!me.inJail) { me.inJail = true; me.x = jx + (Math.random() - 0.5); me.z = jz + (Math.random() - 0.5); me.y = 0; me.vy = 0; me.dg = ''; }
+    const dx = me.x - jx, dz = me.z - jz, d = Math.hypot(dx, dz);
+    if (d > 1.5) { me.x = jx + (dx / d) * 1.5; me.z = jz + (dz / d) * 1.5; }
+  } else me.inJail = false;
   if (len > 0.1) me.ry = Math.atan2(wx, wz);
   me.mv = len > 0.1 ? 1 : 0;
   if (me.mv || jumpKey || me.dg) me.dance = false;
@@ -3052,7 +3062,7 @@ function startDrone() {
   const my = myPlayer();
   if (!my || (my.role === 'seeker' && !my.gh) || matchMedia('(prefers-reduced-motion: reduce)').matches) { DRONE.dur = 0; return; }
   DRONE.t = 0; DRONE.dur = 3.8;
-  $('drLbl').textContent = `${G.nightNow ? '🌙 Night game · ' : ''}Game ${G.round} / ${CFG.GAMES}`;
+  $('drLbl').textContent = `${roundTags(' · ')}Game ${G.round} / ${CFG.GAMES}`;
   $('drName').textContent = locLabel(G.loc);
   $('drSub').textContent = teamMode() ? `${TEAM_ICON[G.seekTeam]} ${TEAM_NAME[G.seekTeam]} team seeks • ${TEAM_ICON[1 - G.seekTeam]} ${TEAM_NAME[1 - G.seekTeam]} team hides` : `${CFG.HIDE} seconds to hide — go!`;
   $('drone').className = 'on';
@@ -3090,7 +3100,10 @@ function updateBots(dt) {
   const all = [...G.players.values()];
   for (const b of all) {
     if (!b.bot) continue;
-    if (b.gh) { b.mv = 0; b.dn = 1; continue; }
+    if (b.gh) {
+      if (b.jl && G.jail) { const k = (parseInt(b.id.replace(/\D/g, ''), 10) || 0) * 2.1; b.x = G.jail[0] + Math.sin(k) * 1.1; b.z = G.jail[1] + Math.cos(k) * 1.1; b.y = 0; b.ry = k + Math.PI; }
+      b.mv = 0; b.dn = b.jl ? 0 : 1; continue;
+    }
     let tx = null, tz = null, speed = CFG.WALK * 0.9;
     b.think = (b.think || 0) - dt;
     if (active && b.role === 'seeker' && ph === 'seek') {
@@ -3141,10 +3154,12 @@ function updateBots(dt) {
         b.crouch = !b.dgWant && dl < 3.5;
       } else {
         let sd = 1e9, s = null;
-        for (const o of all) if (o.role === 'seeker') { const d = Math.hypot(o.x - b.x, o.z - b.z); if (d < sd) { sd = d; s = o; } }
+        for (const o of all) if (o.role === 'seeker' && !o.gh) { const d = Math.hypot(o.x - b.x, o.z - b.z); if (d < sd) { sd = d; s = o; } }
         if (s && sd < 10 && canStand(b)) b.crouch = false;
         else if (!s || sd > 14) b.crouch = true;
-        if (s && sd < 10) {
+        const goFree = G.jail && b.rescue && all.some((o) => o.jl);
+        if (goFree && (!s || sd > 9)) { tx = G.jail[0]; tz = G.jail[1]; speed = CFG.SPRINT * 0.85; b.crouch = false; } // 🔓 rescue the team
+        else if (s && sd < 10) {
           let ax = b.x - s.x, az = b.z - s.z;
           const l = Math.hypot(ax, az) || 1; ax /= l; az /= l;
           if (b.bias == null) b.bias = (Math.random() < 0.5 ? -1 : 1) * 0.5;
@@ -3278,12 +3293,12 @@ const rankSort = (a, b) => b.score - a.score || (b.catches || 0) - (a.catches ||
 function sendState() {
   if (!G.isHost) return;
   const pl = [];
-  for (const p of G.players.values()) pl.push([p.id, p.name, p.color, p.role, p.score, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), p.mv ? 1 : 0, p.bot ? 1 : 0, p.look || DEFAULT_LOOK, p.cr ? 1 : 0, p.catches || 0, p.survived || 0, p.dg || '', p.dn ? 1 : 0, p.team ? 1 : 0, p.gh ? 1 : 0, fxBits(p)]);
+  for (const p of G.players.values()) pl.push([p.id, p.name, p.color, p.role, p.score, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), p.mv ? 1 : 0, p.bot ? 1 : 0, p.look || DEFAULT_LOOK, p.cr ? 1 : 0, p.catches || 0, p.survived || 0, p.dg || '', p.dn ? 1 : 0, p.team ? 1 : 0, p.gh ? 1 : 0, fxBits(p), p.jl ? 1 : 0]);
   const ns = (G.nextSeek || []).map((id) => G.players.get(id)).filter(Boolean).map((p) => p.name);
   const nl = G.order && G.round < CFG.GAMES ? G.order[G.round] : -1;
   broadcast({ t: 's', ph: G.phase, tl: Math.round(G.timeLeft * 10) / 10, rd: G.round, win: G.win, pl,
     sd: G.roundSeed, loc: G.loc, ns, nl, ch: G.champ, lk: [...G.likes], nt: G.night, nn: G.nightNow ? 1 : 0, md: G.mode, st: G.seekTeam, sk: G.skips.size, so: humanCount(),
-    bx: G.boxes, tr: trapList(), dc: decoyList() });
+    bx: G.boxes, tr: trapList(), dc: decoyList(), ja: G.jail, lg: G.lowGrav ? 1 : 0, wx: G.weather });
   if (G.phase === 'lobby') renderLobby();
   if (G.phase === 'final') renderFinal();
 }
@@ -3315,6 +3330,8 @@ function startRound() {
   G.roundSeed = ((G.matchSeed + G.round * 7919) | 0) || 1;
   G.skips = new Set();
   G.nightNow = G.night === 'all' || (G.night === 'mix' && G.round % 3 === 0); // 🌙 every 3rd game is a night game
+  G.lowGrav = G.round > 1 && Math.random() < 0.25;                              // 🪐 surprise: low gravity
+  G.weather = pickWeather(G.order[(G.round - 1) % G.order.length]);              // 🌧️ ❄️ ⛈️ on outdoor maps
   fadeFlash();
   buildMap(G.roundSeed, G.loc);
   // team mode: the two teams take turns — one whole team seeks, the other hides
@@ -3333,7 +3350,7 @@ function startRound() {
     if (p.bot) Object.assign(p, { vy: 0, onGround: true, tgt: null, chase: null, stuck: 0, bias: null, mem: 0, crouch: false, dgWant: '' });
   }
   funRoundStart();
-  broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r, nn: G.nightNow ? 1 : 0 });
+  broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r, nn: G.nightNow ? 1 : 0, lg: G.lowGrav ? 1 : 0, wx: G.weather });
   teleport(sp[G.myId]);
   setPhase('hide', CFG.HIDE);
 }
@@ -3378,11 +3395,11 @@ function checkCatches() {
   for (const s of list) {
     if (s.role !== 'seeker' || s.gh) continue; // caught players (team mode) only watch
     for (const h of list) {
-      if (h.role !== 'hider') continue;
+      if (h.role !== 'hider' || (h.safeU && h.safeU > now_s())) continue; // just freed from jail: 3s safe
       const dx = s.x - h.x, dz = s.z - h.z;
       if (dx * dx + dz * dz < CFG.CATCH * CFG.CATCH && Math.abs(s.y - h.y) < 1.8) {
         h.role = 'seeker'; h.dg = ''; h.dn = 0; s.score += 1; s.catches = (s.catches || 0) + 1;
-        if (teamMode()) h.gh = 1; // team mode: caught = out, watch your team as a ghost
+        if (teamMode()) { h.gh = 1; h.jl = G.jail ? 1 : 0; } // team mode: caught = into the 🔒 JAIL (a teammate can free you)
         G.firstOut.push(h.id);
         funEvent({ k: 'caught', id: h.id, v: s.id }); // 🎬 the caught player sees how it happened
         const first = G.firstOut.length === 1;
@@ -3437,7 +3454,7 @@ function addBot(team) {
   const usedC = new Set([...G.players.values()].map((p) => p.color));
   const color = COLORS.find((c) => !usedC.has(c)) || COLORS[(Math.random() * COLORS.length) | 0];
   const id = 'bot-' + (++botCounter);
-  G.players.set(id, { id, name, color, look: randomLook(), role: 'hider', score: 0, catches: 0, survived: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, cr: 0, bot: true, vy: 0, onGround: true, team });
+  G.players.set(id, { id, name, color, look: randomLook() + (Math.random() < 0.35 ? '000' + (1 + ((Math.random() * 3) | 0)) : ''), role: 'hider', score: 0, catches: 0, survived: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, cr: 0, bot: true, vy: 0, onGround: true, team });
   sendState();
 }
 function removeBot() {
@@ -3472,7 +3489,8 @@ function funEvent(d) { broadcast(Object.assign({ t: 'fx' }, d)); onFun(d); }
 function spawnBox() { const s = randomFreeSpot(5); G.boxes.push([++funSeq, s[0], 0, s[1]]); }
 function funRoundStart() {
   G.boxes = []; G.traps = []; G.decoys = []; G.boxWait = [];
-  for (const p of G.players.values()) { p.pu = {}; p.tnN = 0; p.tnAt = -99; p.decoyT = null; }
+  for (const p of G.players.values()) { p.pu = {}; p.tnN = 0; p.tnAt = -99; p.decoyT = null; p.jl = 0; p.safeU = 0; p.rescue = Math.random() < 0.6; }
+  G.jail = teamMode() ? pickJail() : null;
   const n = clamp(Math.round(HALF / 6), 5, 9);
   for (let i = 0; i < n; i++) spawnBox();
 }
@@ -3523,6 +3541,16 @@ function funHost(dt) {
     }
     return true;
   });
+  if (ph === 'seek' && teamMode() && G.jail) { // 🔓 a free hider touches the jail = everyone inside is free
+    const jailed = list.filter((p) => p.jl);
+    const r = jailed.length && list.find((p) => p.role === 'hider' && !p.gh && Math.hypot(p.x - G.jail[0], p.z - G.jail[1]) < 2.4);
+    if (r) {
+      for (const p of jailed) { p.jl = 0; p.gh = 0; p.role = 'hider'; p.dn = 0; p.safeU = t + 3; (p.pu = p.pu || {}).speed = t + 3; if (p.bot) Object.assign(p, { tgt: null, crouch: false }); }
+      r.score += 2;
+      funEvent({ k: 'free', id: r.id, ids: jailed.map((p) => p.id), n: jailed.length });
+      sendState();
+    }
+  }
   if (ph === 'seek') for (const p of list) if (p.bot && p.role === 'hider' && !p.gh && Math.random() < dt / 16) { // bots taunt when the seeker is far away
     let sd = 1e9;
     for (const o of list) if (o.role === 'seeker') sd = Math.min(sd, Math.hypot(o.x - p.x, o.z - p.z));
@@ -3593,6 +3621,12 @@ function onFun(d) {
     if (mine) toast(`💨 Fooled! That was ${d.n ? d.n + "'s" : 'a'} DECOY 😂`, '#ffd54f');
     else if (p) addFeed(`💨 ${p.name} grabbed ${d.n ? d.n + "'s" : 'a'} decoy! 😂`);
     sfxPoof({ x: d.x, z: d.z });
+  } else if (d.k === 'free') {
+    const ids = d.ids || [];
+    if (ids.includes(G.myId)) toast('🔓 You are FREE! Run! 🏃', '#7CFC9A');
+    else if (mine) { toast(`🔓 You freed ${d.n} teammate${d.n > 1 ? 's' : ''}! +2 points`, '#7CFC9A'); G.myFree = (G.myFree || 0) + 1; }
+    if (p) addFeed(`🔓 ${p.name} broke the jail — ${d.n} free!`);
+    sfxPower(null);
   } else if (d.k === 'caught' && mine) startReplay(d.v);
 }
 
@@ -3794,7 +3828,7 @@ try { OWNED = JSON.parse(localStorage.getItem('hs3d-owned') || '[]') || []; } ca
 function saveCoins() { localStorage.setItem('hs3d-coins', COINS); localStorage.setItem('hs3d-owned', JSON.stringify(OWNED)); showCoins(); }
 function showCoins() { for (const el of document.querySelectorAll('.coinVal')) el.textContent = COINS; }
 const RS = { c0: 0, seeker0: false, earned: 0, parts: [] };
-function coinsRoundStart() { const my = myPlayer(); RS.c0 = (my && my.catches) || 0; RS.seeker0 = !!my && my.role === 'seeker'; G.myTn = 0; RS.earned = 0; RS.parts = []; }
+function coinsRoundStart() { const my = myPlayer(); RS.c0 = (my && my.catches) || 0; RS.seeker0 = !!my && my.role === 'seeker'; G.myTn = 0; G.myFree = 0; RS.earned = 0; RS.parts = []; }
 function coinsRoundEnd() {
   const my = myPlayer();
   if (!my) return;
@@ -3807,6 +3841,7 @@ function coinsRoundEnd() {
   if (survived) parts.push(['🙈', 10]);
   if (won) parts.push(['🏆', 5]);
   if (G.myTn) parts.push(['📢', G.myTn]);
+  if (G.myFree) parts.push(['🔓', 5 * G.myFree]);
   RS.parts = parts; RS.earned = parts.reduce((n, q) => n + q[1], 0);
   COINS += RS.earned; saveCoins();
 }
@@ -3822,6 +3857,9 @@ const SHOP = [
   { id: 'tc2', ic: '🟢', nm: 'Green', price: 15, slot: 11, v: 2 },
   { id: 'tc3', ic: '💗', nm: 'Pink', price: 15, slot: 11, v: 3 },
   { id: 'tc4', ic: '🌈', nm: 'Rainbow', price: 90, slot: 11, v: 4 },
+  { id: 'pet1', sec: '🐾 Pets (they follow you!)', ic: '🐶', nm: 'Puppy', price: 60, slot: 12, v: 1 },
+  { id: 'pet2', ic: '🐱', nm: 'Kitty', price: 60, slot: 12, v: 2 },
+  { id: 'pet3', ic: '👻', nm: 'Ghost', price: 90, slot: 12, v: 3 },
   { id: 'cl2', sec: '✨ Shiny outfit colours', ic: '💚', nm: 'Neon', price: 40, col: PREMIUM_COLS[1] },
   { id: 'cl3', ic: '🟣', nm: 'Galaxy', price: 50, col: PREMIUM_COLS[2] },
   { id: 'cl1', ic: '🟡', nm: 'Gold', price: 60, col: PREMIUM_COLS[0] },
@@ -3858,6 +3896,204 @@ function shopTap(id) {
   renderAvatarOpts();
 }
 showCoins();
+
+/* =========================================================
+   🪐 LOW GRAVITY • 🔒 JAIL • 🌧️ WEATHER • 🐶 PETS
+   ========================================================= */
+const WX_NAME = { rain: '🌧️ Rain', snow: '❄️ Snow', storm: '⛈️ Thunderstorm' };
+const OUTDOOR_LOCS = [2, 3, 4, 5]; // School, Village, Port, House (garden) — weather only where there is sky
+function pickWeather(loc) {
+  if (!OUTDOOR_LOCS.includes(loc)) return '';
+  const r = Math.random();
+  return r < 0.45 ? '' : r < 0.65 ? 'rain' : r < 0.82 ? 'snow' : 'storm';
+}
+function roundTags(sep, caps) {
+  const t = [];
+  if (G.nightNow) t.push(caps ? '🌙 NIGHT' : '🌙 Night game');
+  if (G.lowGrav) t.push(caps ? '🪐 LOW GRAVITY — jump super high!' : '🪐 Low gravity');
+  if (G.weather) t.push(WX_NAME[G.weather]);
+  if (!t.length) return '';
+  return caps ? sep + t.join(sep) : t.join(sep) + sep;
+}
+
+/* ----- 🔒 jail (team games) ----- */
+function pickJail() {
+  const ring = [[2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2], [1.6, 1.6], [-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6]];
+  for (let i = 0; i < 120; i++) {
+    const s = randomFreeSpot(HALF * 0.3);
+    if (isFree(s[0], s[1], 0.5) && ring.every(([dx, dz]) => isFree(s[0] + dx, s[1] + dz, 0.2)) && Math.abs(s[0]) < HALF - 4 && Math.abs(s[1]) < HALF - 4) return s;
+  }
+  return randomFreeSpot(8);
+}
+let jailObj = null;
+function makeJail() {
+  const g = new THREE.Group(), barM = mat(0x37474f, { metalness: 0.6, roughness: 0.4 });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2, b = new THREE.Mesh(cgeo('jailBar', () => new THREE.CylinderGeometry(0.05, 0.05, 2.6, 8)), barM);
+    b.position.set(Math.sin(a) * 2, 1.3, Math.cos(a) * 2); b.castShadow = true; g.add(b);
+  }
+  for (const y of [0.06, 2.6]) { const r = new THREE.Mesh(cgeo('jailRing', () => new THREE.TorusGeometry(2, 0.07, 8, 40)), barM); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); }
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(2, 40), new THREE.MeshBasicMaterial({ color: 0xff5252, transparent: true, opacity: 0.28, depthWrite: false }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.03; g.add(floor);
+  const sign = makeTag('🔒 JAIL', 'rgba(25,25,30,.92)'); sign.position.y = 3.25; sign.scale.multiplyScalar(1.15); g.add(sign);
+  const call = makeTag('🔓 Run in to FREE your team!', 'rgba(25,135,70,.94)'); call.material.depthTest = false; call.renderOrder = 11; call.position.y = 4.05; call.scale.multiplyScalar(1.35); g.add(call);
+  scene.add(g);
+  return { g, call, floor };
+}
+function updateJail() {
+  const on = inRound() && teamMode() && !!G.jail;
+  if (on && !jailObj) jailObj = makeJail();
+  if (!jailObj) return;
+  jailObj.g.visible = on;
+  if (!on) return;
+  const my = myPlayer();
+  jailObj.g.position.set(G.jail[0], 0, G.jail[1]);
+  let any = false;
+  for (const p of G.players.values()) if (p.jl) { any = true; break; }
+  jailObj.call.visible = any && !!my && my.role === 'hider' && !my.gh && G.phase === 'seek';
+  jailObj.floor.material.color.setHex(1 - G.seekTeam ? 0x42a5f5 : 0xff5252); // the hiding team's colour
+}
+
+/* ----- 🌧️ ❄️ ⛈️ weather ----- */
+const WX = { kind: '', obj: null, base: null, n: isTouch ? 650 : 1500, flash: 0, bolt: 6, rain: null };
+const wxAmb = new THREE.AmbientLight(0xe6eeff, 0); scene.add(wxAmb); // lightning (always in the scene: no shader rebuilds)
+const snowTex = canvasTex(32, 32, (x) => { const g = x.createRadialGradient(16, 16, 1, 16, 16, 15); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); });
+function buildWx(kind) {
+  if (WX.obj) { scene.remove(WX.obj); WX.obj.geometry.dispose(); WX.obj = null; }
+  WX.kind = kind; WX.flash = 0; wxAmb.intensity = 0; $('wxFlash').style.opacity = 0;
+  rainSound(kind === 'rain' || kind === 'storm' ? (kind === 'storm' ? 0.11 : 0.07) : 0);
+  if (!kind) { if (!NIGHT.on) setNight(false); return; }
+  const n = WX.n, snow = kind === 'snow';
+  WX.base = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { WX.base[i * 3] = Math.random() * 44 - 22; WX.base[i * 3 + 1] = Math.random() * 26; WX.base[i * 3 + 2] = Math.random() * 44 - 22; }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * (snow ? 3 : 6)), 3));
+  WX.obj = snow
+    ? new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.24, map: snowTex, transparent: true, depthWrite: false, color: 0xffffff }))
+    : new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xb4cde8, transparent: true, opacity: kind === 'storm' ? 0.6 : 0.5 }));
+  WX.obj.frustumCulled = false;
+  scene.add(WX.obj);
+}
+function updateWeather(dt) {
+  const want = inRound() ? G.weather || '' : '';
+  if (want !== WX.kind) buildWx(want);
+  if (!WX.kind || !WX.obj) return;
+  const snow = WX.kind === 'snow', b = WX.base, n = WX.n, pos = WX.obj.geometry.attributes.position.array, t = now_s();
+  const v = snow ? 1.7 : WX.kind === 'storm' ? 26 : 21;
+  for (let i = 0; i < n; i++) {
+    let y = b[i * 3 + 1] - v * dt;
+    if (y < 0) y += 26;
+    b[i * 3 + 1] = y;
+    const x = b[i * 3] + (snow ? Math.sin(t * 0.9 + i) * 0.4 : 0), z = b[i * 3 + 2] + (snow ? Math.cos(t * 0.7 + i * 1.3) * 0.4 : 0);
+    if (snow) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; }
+    else { const k = i * 6; pos[k] = x; pos[k + 1] = y; pos[k + 2] = z; pos[k + 3] = x + 0.04; pos[k + 4] = y + 0.75; pos[k + 5] = z + 0.02; }
+  }
+  WX.obj.geometry.attributes.position.needsUpdate = true;
+  WX.obj.position.set(Math.round(camera.position.x), camera.position.y - 9, Math.round(camera.position.z));
+  // greyer sky in rain, whiter in snow (night stays dark)
+  if (!NIGHT.on && !droneOn()) {
+    const sky = snow ? 0xdde6ee : WX.kind === 'storm' ? 0x6f7c8b : 0x8995a3;
+    scene.background.setHex(sky); scene.fog.color.setHex(sky); scene.fog.near = 18; scene.fog.far = snow ? 85 : 75;
+  }
+  if (WX.kind === 'storm') { // ⚡ lightning, then thunder a moment later
+    WX.bolt -= dt;
+    if (WX.bolt <= 0) { WX.bolt = 7 + Math.random() * 10; WX.flash = 0.5; setTimeout(() => thunder(), 300 + Math.random() * 900); }
+  }
+  if (WX.flash > 0) {
+    WX.flash -= dt;
+    const f = WX.flash > 0 ? (Math.sin(WX.flash * 60) > -0.2 ? WX.flash * 2 : 0.1) : 0;
+    wxAmb.intensity = f * 3.2; $('wxFlash').style.opacity = (f * 0.55).toFixed(3);
+  } else if (wxAmb.intensity) { wxAmb.intensity = 0; $('wxFlash').style.opacity = 0; }
+}
+function rainSound(vol) {
+  try {
+    if (WX.rain) { const r = WX.rain; WX.rain = null; r.g.gain.setTargetAtTime(0, actx.currentTime, 0.3); setTimeout(() => { try { r.src.stop(); } catch (e) {} }, 1500); }
+    if (!vol) return;
+    getCtx();
+    if (actx.state !== 'running') return;
+    const len = actx.sampleRate * 2, buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.5;
+    g.gain.value = 0; g.gain.setTargetAtTime(vol, actx.currentTime, 0.6);
+    src.connect(f).connect(g).connect(actx.destination); src.start();
+    WX.rain = { src, g };
+  } catch (e) {}
+}
+function thunder() {
+  const out = sfxOut(null, 1, 1);
+  if (!out || WX.kind !== 'storm') return;
+  const t = actx.currentTime + 0.01;
+  sfxNoiseHit(out, t, 0.25, 0.5, 2500);
+  sfxNoiseHit(out, t + 0.05, 2.6, 0.9, 140);
+  sfxNote(out, 55, t, 2.2, 'sine', 0.35, 32);
+}
+
+/* ----- 🐶 🐱 👻 pets ----- */
+function buildPet(k) {
+  const g = new THREE.Group(), legs = [];
+  const sph = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(cgeo('ps' + r, () => new THREE.SphereGeometry(r, 14, 10)), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; g.add(o); return o; };
+  const leg = (m, x, z, h) => { const j = new THREE.Group(); j.position.set(x, h, z); const o = new THREE.Mesh(cgeo('pl' + h, () => new THREE.CylinderGeometry(0.035, 0.03, h, 8)), m); o.position.y = -h / 2; o.castShadow = true; j.add(o); g.add(j); legs.push(j); };
+  const eyeM = mat(0x111111, { roughness: 0.3 });
+  let tail = null;
+  if (k === 3) { // 👻 ghost
+    const gm = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, emissive: 0x8899bb, emissiveIntensity: 0.35, roughness: 0.5 });
+    sph(0.2, gm, 0, 0, 0, 1, 1.05, 1);
+    const sk = new THREE.Mesh(cgeo('ghSkirt', () => new THREE.CylinderGeometry(0.2, 0.25, 0.2, 14, 1, true)), gm); sk.position.y = -0.1; g.add(sk);
+    sph(0.035, eyeM, -0.07, 0.04, 0.17, 1, 1.4, 1); sph(0.035, eyeM, 0.07, 0.04, 0.17, 1, 1.4, 1);
+    sph(0.03, eyeM, 0, -0.05, 0.18, 1.3, 1, 1);
+    tail = sk;
+  } else if (k === 2) { // 🐱 kitty
+    const fm = mat(0xf4a340, { roughness: 0.8 }), wm = mat(0xfff3e0, { roughness: 0.8 });
+    sph(0.14, fm, 0, 0.27, 0, 0.95, 0.85, 1.6);
+    sph(0.12, fm, 0, 0.43, 0.22); sph(0.055, wm, 0, 0.4, 0.31, 1.2, 0.8, 0.8);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(cgeo('catEar', () => new THREE.ConeGeometry(0.045, 0.1, 6)), fm); e.position.set(sx * 0.065, 0.55, 0.21); e.rotation.z = -sx * 0.25; g.add(e); }
+    sph(0.022, mat(0x2e7d32, { roughness: 0.2 }), -0.05, 0.46, 0.32); sph(0.022, mat(0x2e7d32, { roughness: 0.2 }), 0.05, 0.46, 0.32);
+    sph(0.016, mat(0xf48fb1), 0, 0.42, 0.345);
+    for (const [x, z] of [[-0.07, 0.13], [0.07, 0.13], [-0.07, -0.13], [0.07, -0.13]]) leg(fm, x, z, 0.2);
+    tail = new THREE.Group(); tail.position.set(0, 0.32, -0.22); g.add(tail);
+    const tl = new THREE.Mesh(cgeo('catTail', () => new THREE.CylinderGeometry(0.022, 0.018, 0.34, 8)), fm); tl.position.y = 0.16; tl.rotation.x = -0.35; tail.add(tl);
+  } else { // 🐶 puppy
+    const fm = mat(0xc68642, { roughness: 0.8 }), dm = mat(0x6d4c41, { roughness: 0.8 }), lm = mat(0xefc89a, { roughness: 0.8 });
+    sph(0.16, fm, 0, 0.3, 0, 1, 0.85, 1.55);
+    sph(0.14, fm, 0, 0.48, 0.25); sph(0.07, lm, 0, 0.44, 0.37, 1, 0.8, 1.1); sph(0.03, eyeM, 0, 0.47, 0.45);
+    sph(0.024, eyeM, -0.06, 0.53, 0.35); sph(0.024, eyeM, 0.06, 0.53, 0.35);
+    for (const sx of [-1, 1]) { const e = sph(0.06, dm, sx * 0.13, 0.46, 0.22, 0.55, 1.5, 0.9); e.rotation.z = sx * 0.35; }
+    for (const [x, z] of [[-0.08, 0.14], [0.08, 0.14], [-0.08, -0.14], [0.08, -0.14]]) leg(fm, x, z, 0.21);
+    tail = new THREE.Group(); tail.position.set(0, 0.38, -0.24); g.add(tail);
+    const tl = new THREE.Mesh(cgeo('dogTail', () => new THREE.CylinderGeometry(0.03, 0.02, 0.2, 8)), fm); tl.position.y = 0.09; tl.rotation.x = -0.6; tail.add(tl);
+  }
+  return { group: g, legs, tail, k, ph: 0, spd: 0 };
+}
+function animatePet(pt, spd, t) {
+  if (pt.k === 3) { if (pt.tail) pt.tail.rotation.y = t * 1.5; return; } // the ghost floats (bobbing is done by its owner)
+  pt.ph += Math.min(spd, 10) * 0.05 + 0.001;
+  pt.legs.forEach((l, i) => { l.rotation.x = spd > 0.3 ? Math.sin(pt.ph * 6 + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * 0.6 : 0; });
+  if (pt.tail) pt.tail.rotation.z = Math.sin(t * (pt.k === 1 ? 14 : 4)) * (pt.k === 1 ? 0.7 : 0.35); // a happy wag
+}
+function updatePets(dt) {
+  const show = inRound(), t = now_s();
+  for (const [id, a] of avatars) {
+    const p = G.players.get(id), k = p ? lookX(p.look, 12) : 0;
+    if (!k) { if (a.pet) { scene.remove(a.pet.group); a.pet = null; } continue; }
+    if (!a.pet) { a.pet = buildPet(k); scene.add(a.pet.group); a.pet.group.position.copy(a.group.position); }
+    const pt = a.pet, g = pt.group, gp = a.group.position, ry = a.group.rotation.y;
+    g.visible = show && a.group.visible && a.R.group.visible; // hidden while you're disguised
+    if (!g.visible) continue;
+    // stay a little behind and to the side of the owner
+    const tx = gp.x - Math.sin(ry) * 1.0 + Math.cos(ry) * 0.7, tz = gp.z - Math.cos(ry) * 1.0 - Math.sin(ry) * 0.7;
+    const dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
+    if (d > 12) { g.position.set(tx, gp.y, tz); pt.spd = 0; }
+    else if (d > 0.25) {
+      const sp = Math.min(d * 3.2, 13), step = Math.min(d, sp * dt);
+      g.position.x += (dx / d) * step; g.position.z += (dz / d) * step; pt.spd = sp;
+      let df = Math.atan2(dx, dz) - g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.rotation.y += df * Math.min(1, 10 * dt);
+    } else { pt.spd *= 0.8; let df = ry - g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.rotation.y += df * Math.min(1, 3 * dt); }
+    g.position.y += ((k === 3 ? gp.y + 1.25 + Math.sin(t * 2.4) * 0.09 : gp.y) - g.position.y) * Math.min(1, 8 * dt);
+    animatePet(pt, pt.spd, t);
+  }
+  updateJail();
+}
 
 /* ---------- CLIENT ---------- */
 function joinRoom() {
@@ -3899,7 +4135,7 @@ function clientOnData(d) {
       break;
     }
     case 'round': {
-      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false; G.nightNow = !!d.nn;
+      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false; G.nightNow = !!d.nn; G.lowGrav = !!d.lg; G.weather = WX_NAME[d.wx] ? d.wx : ''; G.jail = null;
       if (d.sd) { fadeFlash(); buildMap(d.sd, d.loc); }
       for (const id in d.r || {}) { const p = G.players.get(id); if (p) p.role = d.r[id]; }
       if (d.sp && d.sp[G.myId]) teleport(d.sp[G.myId]);
@@ -3916,17 +4152,18 @@ function applyState(d) {
   G.loc = d.loc | 0; G.nextNames = d.ns || []; G.nextLoc = d.nl == null ? -1 : d.nl;
   G.champ = d.ch || null; G.likes = new Set(d.lk || []);
   G.night = ['off', 'mix', 'all'].includes(d.nt) ? d.nt : 'mix'; G.nightNow = !!d.nn;
+  G.jail = Array.isArray(d.ja) ? d.ja : null; G.lowGrav = !!d.lg; G.weather = WX_NAME[d.wx] ? d.wx : '';
   G.boxes = Array.isArray(d.bx) ? d.bx : []; G.trapsL = Array.isArray(d.tr) ? d.tr : []; G.decoysL = Array.isArray(d.dc) ? d.dc : [];
   G.mode = d.md === 'team' ? 'team' : 'solo'; G.seekTeam = d.st ? 1 : 0; G.skipN = d.sk | 0; G.skipOf = d.so | 0;
   if (d.sd && d.ph !== 'lobby' && d.ph !== 'final') buildMap(d.sd, d.loc);
   const seen = new Set();
   for (const a of d.pl) {
-    const [id, name, color, role, score, x, y, z, ry, mv, bot, look, cr, catches, survived, dg, dn, team, gh, fx] = a;
+    const [id, name, color, role, score, x, y, z, ry, mv, bot, look, cr, catches, survived, dg, dn, team, gh, fx, jl] = a;
     seen.add(id);
     let p = G.players.get(id);
     if (!p) { p = { id }; G.players.set(id, p); }
     const oldRole = p.role, oldScore = p.score;
-    Object.assign(p, { name, color, role, score, bot: !!bot, look: validLook(look) ? look : DEFAULT_LOOK, catches, survived, team: team ? 1 : 0, gh: gh ? 1 : 0, fx: fx | 0 });
+    Object.assign(p, { name, color, role, score, bot: !!bot, look: validLook(look) ? look : DEFAULT_LOOK, catches, survived, team: team ? 1 : 0, gh: gh ? 1 : 0, fx: fx | 0, jl: jl ? 1 : 0 });
     if (id !== G.myId) Object.assign(p, { x, y, z, ry, mv, cr, dg: validDg(dg) ? dg : '', dn: dn ? 1 : 0 });
     else if (G.phase === 'seek' && d.ph === 'seek') {
       if (oldRole === 'hider' && role === 'seeker') caughtFx();
@@ -3990,7 +4227,7 @@ function onPhaseChange(old, ph) {
   const role = myPlayer() && myPlayer().role;
   if (ph === 'hide') {
     const where = `
-📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}${G.nightNow ? ' • 🌙 NIGHT' : ''}`;
+📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}${roundTags(' • ', true)}`;
     if (role === 'seeker') { /* the eyes-closed screen already shows this */ }
     else toast('🙈 HIDE! Find a good spot fast!' + where, '#7CFC9A');
     beep(520, 0.2);
@@ -4100,7 +4337,7 @@ function toast(m, color = '#fff') {
   clearTimeout(toastT);
   toastT = setTimeout(() => { t.classList.remove('on'); }, 2600);
 }
-function caughtFx() { toast(teamMode() ? '👻 Caught! You are out — watch your team' : '😵 Caught! Now YOU are a seeker 😈', '#ff6b6b'); beep(200, 0.35, 'sawtooth', 0.06); }
+function caughtFx() { toast(teamMode() ? (G.jail ? '🔒 Caught! You are in JAIL — a teammate can free you!' : '👻 Caught! You are out — watch your team') : '😵 Caught! Now YOU are a seeker 😈', '#ff6b6b'); beep(200, 0.35, 'sawtooth', 0.06); }
 function catchFx(name) { toast('🎯 Caught ' + (name || 'one') + '! +1', '#ffcc33'); beep(990, 0.15, 'square', 0.05); }
 
 let actx = null;
@@ -4428,7 +4665,7 @@ function updateHud(dt) {
   const tB = $('tauntBtn');
   tB.classList.toggle('hidden', !(hiderNow && G.phase === 'seek' && !my.gh));
   tB.classList.toggle('cd', now_s() - tnLocalAt < 6);
-  const fxm = my ? fxBits(my) : 0, pwT = [fxm & 1 ? '👟 SPEED' : '', fxm & 2 ? '👻 INVISIBLE' : '', fxm & 4 ? '🧊 FROZEN' : '', fxm & 8 ? '📡 RADAR' : ''].filter(Boolean).join(' • ');
+  const fxm = my ? fxBits(my) : 0, pwT = [fxm & 1 ? '👟 SPEED' : '', fxm & 2 ? '👻 INVISIBLE' : '', fxm & 4 ? '🧊 FROZEN' : '', fxm & 8 ? '📡 RADAR' : '', my && my.jl ? '🔒 IN JAIL — wait for your team to free you' : ''].filter(Boolean).join(' • ');
   const pwE = $('pwInd'); if (pwE.textContent !== pwT) { pwE.textContent = pwT; pwE.classList.toggle('on', !!pwT); }
   const dgB = $('dgBtn');
   dgB.classList.toggle('hidden', !(hiderNow && (me.dg || nq)));
@@ -4463,7 +4700,7 @@ function updateHud(dt) {
     if (my && !shown.includes(my)) shown.push(my);
   }
   $('score').innerHTML = shown.map((p) =>
-    `<div class="s${p.id === G.myId ? ' me' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${tt ? TEAM_ICON[p.team ? 1 : 0] : ''}${p.gh ? '👻' : p.role === 'seeker' ? '😈' : '🙈'}<span class="nm">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+    `<div class="s${p.id === G.myId ? ' me' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${tt ? TEAM_ICON[p.team ? 1 : 0] : ''}${p.jl ? '🔒' : p.gh ? '👻' : p.role === 'seeker' ? '😈' : '🙈'}<span class="nm">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
   $('blind').classList.toggle('hidden', !(seeker && G.phase === 'hide'));
   $('blindT').textContent = sec;
   $('lockHint').classList.toggle('hidden', isTouch || !!document.pointerLockElement || G.phase === 'end');
@@ -4513,7 +4750,7 @@ function menuBusy(b, m) {
 }
 /* ---------- avatar customizer ---------- */
 // look string slots: 0 gender, 1 skin, 2 hair, 3 pants, 4 shoes, 5 cap, 6 cap color, 7 glasses, 8 outfit
-function setLookSlot(i, v) { const a = lookArr(myLook); while (a.length < 12) a.push('0'); a[i] = String(v); myLook = a.join(''); }
+function setLookSlot(i, v) { const a = lookArr(myLook); while (a.length < 13) a.push('0'); a[i] = String(v); myLook = a.join(''); }
 let avTab = 'outfit';
 let SENS = clamp(+localStorage.getItem('hs3d-sens') || 1, 0.4, 2.5); // look sensitivity
 function renderAvatarOpts() {
@@ -4620,6 +4857,9 @@ function renderRules() {
     r('👻', 'Red screen edges + <b>faster ghost music</b> = a seeker is close. Run!') +
     r('👥', '<b>Teams</b> (host picks it in the room): 🔴 Red vs 🔵 Blue take turns — one team seeks, the other hides. Caught = out until the next game. Tap <b>⇄</b> to swap teams.') +
     r('🌙', '<b>Night games</b>: the map goes dark and every seeker carries a <b>🔦 torch</b>. Hiders — stay out of the beam!') +
+    r('🔒', '<b>Jail break</b> (Teams): caught players go to <b>jail</b>. Run into the jail to <b>free your whole team</b> (+2 points)!') +
+    r('🪐', '<b>Surprise games</b>: sometimes <b>low gravity</b> (jump super high!), and outdoors 🌧️ rain, ❄️ snow or ⛈️ thunder.') +
+    r('🐶', '<b>Pets</b>: buy a 🐶 puppy, 🐱 kitty or 👻 ghost in the Shop — it follows you everywhere (careful, it can give away your hiding spot!).') +
     r('📢', `<b>Taunt</b> (${isTouch ? 'tap 📢' : 'press T'}): make a funny sound — <b>+1 point</b> (max 3 per game), but the seeker hears where you are!`) +
     r('🎁', '<b>Power-up boxes</b>: 👟 speed • 👻 invisible • 🧍 decoy • 🧊 freeze trap • 📡 radar (seekers). Just run into a <b>?</b> box!') +
     r('🦶', 'Running makes <b>loud footsteps</b> — walk slowly or crouch to stay quiet.') +
@@ -4672,13 +4912,17 @@ function renderPreview(dt) {
     pv.ch = buildCharacter(who.color, who.look); pv.key = key;
     pv.scene.add(pv.ch.group);
     // tall shop hats (party hat, bunny ears, halo, crown): step the camera back a little so they fit
-    const tall = lookX(who.look, 9) > 0;
+    const pk = lookX(who.look, 12);
+    pv.pet = pk ? buildPet(pk) : null;
+    if (pv.pet) { pv.pet.group.position.set(0.62, pk === 3 ? 1.25 : 0, 0.3); pv.pet.group.rotation.y = -0.5; pv.ch.group.add(pv.pet.group); }
+    const tall = lookX(who.look, 9) > 0 || pk > 0;
     pv.cam.position.set(0, tall ? 1.2 : 1.1, tall ? 4.1 : 3.3); pv.cam.lookAt(0, tall ? 1.12 : 0.95, 0);
   }
   pv.t += dt;
   if (pv.drag == null) pv.rot += dt * 0.5;
   pv.ch.group.rotation.y = pv.rot;
   animateRig(pv.ch, 0, false, 0, dt);
+  if (pv.pet) { animatePet(pv.pet, 0, pv.t); if (pv.pet.k === 3) pv.pet.group.position.y = 1.25 + Math.sin(pv.t * 2.4) * 0.07; }
   const waveW = clamp(Math.sin(pv.t * 0.9) * 2.5, 0, 1); // says hi now and then 👋
   pv.ch.arms[1].rotation.z = lerp(pv.ch.arms[1].rotation.z, 2.55 + 0.25 * Math.sin(pv.t * 9), waveW);
   pv.ch.elbows[1].rotation.x = lerp(pv.ch.elbows[1].rotation.x, -0.35, waveW);
@@ -5077,7 +5321,9 @@ function loop() {
   updateAvatars(dt);
   if (!RPL.on) recordReplay(dt);
   updateFun(dt);
+  updatePets(dt);
   updateNight();
+  updateWeather(dt);
   updateCamera();
   drawFx(dt);
   updateHud(dt);
