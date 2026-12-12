@@ -602,6 +602,18 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
 #menu .credit b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(36px,4.4vw,60px);line-height:1;letter-spacing:.02em;color:var(--ink)}
 #menu .credit b span{color:var(--orange)}
 #menu .strip .mid b{color:var(--ink);font-weight:500}
+/* confirm popup (leave the game?) */
+#askBox{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,4,15,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:askFade .2s ease}
+#askBox .panel{width:min(380px,100%);text-align:center;animation:askPop .3s cubic-bezier(.2,.8,.2,1.2)}
+#askBox .ic{font-size:44px;line-height:1}
+#askBox h3{font-size:21px;font-weight:900;margin:8px 0 6px}
+#askBox .sub{margin-bottom:16px;line-height:1.45}
+#askBox .row{display:flex;gap:10px}
+#askBox .row button{flex:1;padding:12px 10px}
+#askYes{background:linear-gradient(135deg,#ff6b6b,#d32f2f);color:#fff;box-shadow:0 4px 0 #8e1b1b}
+#askYes:active{box-shadow:0 1px 0 #8e1b1b}
+@keyframes askPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes askFade{from{opacity:0}to{opacity:1}}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -945,6 +957,16 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
   <div class="t">✋ Drag any button to move it • tap a button, then slide to make it bigger or smaller</div>
   <b id="beName">JUMP</b><input type="range" id="beSize" min="0.6" max="1.8" step="0.05" value="1"><span id="beVal">100%</span>
   <button class="sec" id="beReset">↺ Reset</button><button id="beDone">✅ Done</button>
+</div>
+
+<!-- CONFIRM popup: "Leave the game?" Yes / No -->
+<div id="askBox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="panel">
+    <div class="ic">🚪</div>
+    <h3 id="askT">Leave the game?</h3>
+    <div class="sub" id="askS"></div>
+    <div class="row"><button class="sec" id="askNo">✖ No, stay</button><button id="askYes">✔ Yes, leave</button></div>
+  </div>
 </div>
 
 <!-- RULES popup (shown before the game starts; 📜 opens it any time) -->
@@ -4031,8 +4053,28 @@ $('addBot').onclick = addBot;
 $('remBot').onclick = removeBot;
 $('startBtn').onclick = () => { if (rulesSeen) startGame(); else showRules(startGame); }; // rules pop up before the first game
 const leave = () => { try { G.peer && G.peer.destroy(); } catch (e) {} location.href = location.pathname; };
-$('lobbyLeave').onclick = leave;
-$('leaveBtn').onclick = () => { if (confirm('Leave the game?')) leave(); };
+// every Leave button asks first (Yes / No popup)
+let askThen = null;
+function ask(title, sub, then) {
+  $('askT').textContent = title; $('askS').textContent = sub; askThen = then;
+  $('askBox').classList.remove('hidden');
+  if (document.pointerLockElement) document.exitPointerLock();
+  beep(440, 0.06, 'triangle', 0.04);
+}
+function askClose(yes) {
+  $('askBox').classList.add('hidden');
+  const f = askThen; askThen = null;
+  if (yes && f) f();
+}
+$('askYes').onclick = () => askClose(true);
+$('askNo').onclick = () => askClose(false);
+$('askBox').addEventListener('click', (e) => { if (e.target.id === 'askBox') askClose(false); }); // tap outside = No
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('askBox').classList.contains('hidden')) askClose(false); });
+const askLeave = () => ask('Leave the game?', G.isHost
+  ? 'You are the host — the room will close for everyone.'
+  : inRound() ? 'You will leave this game. Your friends keep playing.' : 'You will leave this room.', leave);
+$('lobbyLeave').onclick = askLeave;
+$('leaveBtn').onclick = askLeave;
 $('discBtn').onclick = leave;
 $('copyCode').onclick = () => {
   navigator.clipboard?.writeText(G.roomCode).then(() => { $('lobbyErr').textContent = '✅ Code copied!'; }).catch(() => {});
@@ -4269,7 +4311,7 @@ $('likeBtn').onclick = () => {
 };
 $('againBtn').onclick = () => { if (G.isHost) startGame(); };
 $('toLobby').onclick = () => { if (G.isHost) backToLobby(); };
-$('finalLeave').onclick = () => leave();
+$('finalLeave').onclick = askLeave;
 
 /* =========================================================
    MAIN LOOP
