@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#0b1020" />
 <link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" />
 <title>Hide & Seek 3D - Multiplayer</title>
 <style>
 :root{--acc:#ffcc33;--acc2:#a78bfa;--pink:#ff4fa3;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--txt2:#b4bbe0;
@@ -197,6 +200,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 #jumpBtn{right:calc(22px + var(--sr));bottom:calc(26px + var(--sb))}
 #crouchBtn{right:calc(116px + var(--sr));bottom:calc(14px + var(--sb))}
 #runBtn{right:calc(30px + var(--sr));bottom:calc(120px + var(--sb))}
+#dgBtn{right:calc(116px + var(--sr));bottom:calc(92px + var(--sb))}
+#dgBtn.on{background:rgba(167,139,250,.9);border-color:var(--acc2)}
 
 /* final screen */
 .champBox .crown{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:40px;animation:bob 1.2s ease-in-out infinite;pointer-events:none}
@@ -266,6 +271,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   #jumpBtn{bottom:calc(18px + var(--sb))}
   #crouchBtn{right:calc(100px + var(--sr));bottom:calc(8px + var(--sb))}
   #runBtn{right:calc(26px + var(--sr));bottom:calc(98px + var(--sb))}
+  #dgBtn{right:calc(100px + var(--sr));bottom:calc(76px + var(--sb))}
 }
 @media (max-height:400px){
   .screen::before{display:none}
@@ -304,6 +310,228 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 #splash .bar div{height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#ff2d8a);animation:load 2.9s linear .1s forwards}
 @keyframes load{to{width:100%}}
 @media (max-height:540px){#splash{gap:6px}#splash .logo{width:38vmin;height:38vmin}}
+
+/* ============ FRONT PAGE — cinematic hero: your hider runs in and ducks behind a hedge, then the page appears ============ */
+#menu{--bg:#B6C3B0;--paper:#E3E8DE;--ink:#10201F;--ink-2:#2E3D3A;--ink-3:#4E5E58;--line:rgba(16,32,31,.14);--ghost:#ADBAA7;
+  --orange:#E8732A;--orange-2:#F3A15E;--teal:#0E7C86;--panel:#0F1D1C;--panel-2:#172A28;--ease:cubic-bezier(.2,.7,.1,1);
+  --serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:Manrope,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --gx:max(32px,var(--sl));--gr:max(32px,var(--sr));
+  display:block;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#menu::before,#menu::after{display:none}
+#menu button,#menu input{all:unset;box-sizing:border-box;font-family:inherit}
+#menu button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#menu button:disabled{opacity:.5;cursor:not-allowed}
+#menu button:focus-visible,#menu input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#menu .mono{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+
+/* hero */
+#menu .hx{position:relative;height:100vh;height:100svh;min-height:360px;overflow:hidden;isolation:isolate}
+#menu .hxWord{position:absolute;left:0;right:0;top:13vh;z-index:1;text-align:center;white-space:nowrap;pointer-events:none;
+  font-family:var(--serif);font-weight:400;font-size:clamp(90px,17vw,300px);line-height:.9;letter-spacing:-.025em;color:var(--ghost);mix-blend-mode:darken;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 38%,rgba(0,0,0,.35) 62%,transparent 86%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 38%,rgba(0,0,0,.35) 62%,transparent 86%)}
+#menu .hxWord i{font-style:italic}
+#menu .hxStage{position:absolute;inset:0;z-index:2}
+#menu .hxStage canvas{display:block;width:100%!important;height:100%!important;pointer-events:none}
+#menu .hxShade{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,rgba(182,195,176,.7) 0%,rgba(182,195,176,0) 38%),linear-gradient(0deg,rgba(182,195,176,.55) 0%,rgba(182,195,176,0) 32%)}
+
+/* nav */
+#menu .hxNav{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:20px;padding:max(22px,var(--st)) var(--gr) 0 var(--gx)}
+#menu .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:.22em;white-space:nowrap}
+#menu .brand svg{width:24px;height:24px;flex:none}
+#menu .links{flex:1;display:flex;justify-content:center;align-items:center;gap:12px;color:var(--ink-2)}
+#menu .links b{font-weight:400;opacity:.45}
+#menu .links button{padding:6px 2px;transition:color .3s var(--ease)}
+#menu .links button:hover{color:var(--teal)}
+#menu .navR{display:flex;align-items:center;gap:18px;margin-left:auto}
+#menu .signin{color:var(--ink-2);padding:6px 2px}
+#menu .pillDark{background:var(--ink);color:var(--paper);padding:11px 20px;border-radius:999px;box-shadow:0 10px 24px -12px rgba(16,32,31,.6);transition:transform .35s var(--ease)}
+#menu .pillDark:hover{transform:translateY(-2px)}
+
+/* left copy */
+#menu .hxCopy{position:absolute;z-index:4;left:var(--gx);top:50%;transform:translateY(calc(-50% + 76px));width:calc(100% - 64px);max-width:470px}
+#menu .eyebrow{display:flex;align-items:center;gap:12px;color:var(--ink-2)}
+#menu .eyebrow span{width:28px;height:1px;background:var(--ink-2);flex:none}
+#menu h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5vw,76px);line-height:.95;letter-spacing:-.015em;text-align:left;margin:18px 0 16px;color:var(--ink)}
+#menu h1 em{font-style:italic;color:var(--teal)}
+#menu .lede{font-size:15px;line-height:1.6;color:var(--ink-2);max-width:430px}
+#menu .field{display:flex;align-items:center;gap:14px;max-width:380px;margin:22px 0 18px;padding:0 0 9px;border-bottom:1px solid var(--line);
+  font-size:inherit;color:inherit;text-transform:none;letter-spacing:0;font-weight:400;transition:border-color .3s var(--ease)}
+#menu .field:focus-within{border-color:var(--teal)}
+#menu .field .mono{color:var(--ink-3);font-size:9px;white-space:nowrap}
+#menu .field input{flex:1;min-width:0;font-size:16px;font-weight:600;color:var(--ink);user-select:text;-webkit-user-select:text;cursor:text}
+#menu .field input::placeholder{color:var(--ink-3);opacity:.7;font-weight:500}
+#menu .ctaRow{display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px}
+#menu .cta{display:inline-flex;align-items:center;gap:14px;padding:7px 7px 7px 22px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;
+  background:linear-gradient(135deg,var(--orange-2) 0%,var(--orange) 55%,#d4621f 100%);
+  box-shadow:0 14px 30px -14px rgba(232,115,42,.85),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+#menu .cta i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);font-style:normal;font-size:15px;transition:transform .4s var(--ease)}
+#menu .cta:hover{transform:translateY(-2px);box-shadow:0 18px 34px -14px rgba(232,115,42,.95),inset 0 1px 0 rgba(255,255,255,.35)}
+#menu .cta:hover i{transform:translateX(3px)}
+#menu .join{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(227,232,222,.38);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#menu .join input{width:76px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--ink);user-select:text;-webkit-user-select:text;cursor:text}
+#menu .join input::placeholder{color:var(--ink-3);opacity:.75}
+#menu .join button{background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px}
+#menu .watch{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:var(--ink);border-bottom:1px solid currentColor;padding-bottom:2px;transition:color .3s var(--ease)}
+#menu .watch:hover{color:var(--teal)}
+#menu .err{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-align:left;color:#a2361a;min-height:15px;margin-top:10px}
+#menu .err.info{color:var(--ink-3)}
+
+/* right cluster */
+#menu .hxSide{position:absolute;z-index:4;right:var(--gr);top:50%;transform:translateY(calc(-50% + 46px));width:min(400px,34vw)}
+#menu .trust{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+#menu .trust .avs{display:flex}
+#menu .trust .avs i{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);margin-left:-9px;box-shadow:0 4px 10px -4px rgba(16,32,31,.4)}
+#menu .trust .avs i:first-child{margin-left:0;background:linear-gradient(135deg,#F3A15E,#E8732A)}
+#menu .trust .avs i:nth-child(2){background:linear-gradient(135deg,#5FB3A9,#0E7C86)}
+#menu .trust .avs i:nth-child(3){background:linear-gradient(135deg,#6F8A7E,#2E3D3A)}
+#menu .trust .avs i:nth-child(4){background:linear-gradient(135deg,#F1F4EC,#9DB09A)}
+#menu .trust b{display:block;font-size:13px;font-weight:700}
+#menu .trust .mono{color:var(--ink-3);font-size:9px}
+#menu .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#menu .hcard{background:linear-gradient(180deg,var(--panel-2),var(--panel));color:var(--paper);border-radius:22px;padding:12px 12px 14px;
+  box-shadow:0 34px 60px -26px rgba(16,32,31,.6),0 1px 0 rgba(255,255,255,.05) inset}
+#menu .hcard.two{margin-top:18px}
+#menu .hcard header{display:flex;justify-content:space-between;color:rgba(227,232,222,.58);font-size:9px;margin:2px 2px 10px}
+#menu .thumb{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 28% 30%,rgba(14,124,134,.95),transparent 62%),radial-gradient(circle at 78% 82%,rgba(232,115,42,.9),transparent 58%),#13302d}
+#menu .thumb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s var(--ease)}
+#menu .thumb.on canvas{opacity:1}
+#menu .thumb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(0deg,rgba(15,29,28,.88),rgba(15,29,28,0));pointer-events:none}
+#menu .thumb em{position:absolute;z-index:1;left:10px;right:10px;bottom:9px;font-style:normal;font-size:11px;font-weight:600;line-height:1.3}
+#menu .hcard .stat{font-family:var(--serif);font-size:30px;line-height:1;margin:14px 2px 12px;white-space:nowrap}
+#menu .dots{display:flex;gap:5px;margin-left:2px}
+#menu .dots i{width:6px;height:6px;border-radius:50%;background:rgba(227,232,222,.25)}
+#menu .dots i:first-child{background:var(--orange)}
+
+/* bottom strip */
+#menu .strip{position:absolute;z-index:4;left:var(--gx);right:var(--gr);bottom:max(20px,var(--sb));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;color:var(--ink-2)}
+#menu .strip > div:first-child{display:flex;align-items:baseline;gap:10px;min-width:0}
+#menu .strip .sp{font-family:var(--serif);font-style:italic;font-size:18px;letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .replay{justify-self:end;padding:9px 16px;border-radius:999px;background:rgba(227,232,222,.42);border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);transition:background .3s var(--ease)}
+#menu .replay:hover{background:rgba(227,232,222,.7)}
+
+/* reveal choreography: nothing moves until the hider has settled */
+#menu .rv{opacity:0;transform:translateY(18px);filter:blur(6px);
+  transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+#menu .hx.is-revealed .rv{opacity:1;transform:none;filter:none}
+#menu .hx:not(.is-revealed) .rv{pointer-events:none}
+
+/* below the fold — "how to hide" field notes */
+#menu .why{position:relative;border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg) 0,var(--paper) 220px,var(--paper) 100%);
+  padding:110px var(--gr) 96px var(--gx)}
+#menu .wrap{max-width:1240px;margin:0 auto}
+#menu .whyHead{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:end;margin-bottom:56px}
+#menu .kicker{color:var(--ink-3)}
+#menu .kicker b{color:var(--orange);font-weight:500}
+#menu .why h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.2vw,78px);line-height:.98;letter-spacing:-.015em;margin-top:18px}
+#menu .why h2 em,#menu .note h3 em{font-style:italic;color:var(--teal)}
+#menu .whyHead p{font-size:16px;line-height:1.65;color:var(--ink-2);max-width:440px}
+#menu .bento{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-auto-rows:minmax(230px,auto);gap:16px}
+#menu .note{position:relative;overflow:hidden;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:12px;
+  background:rgba(255,255,255,.45);border:1px solid var(--line)}
+#menu .note.dark{grid-row:span 2;background:linear-gradient(180deg,var(--panel-2),var(--panel));color:var(--paper);border-color:transparent;
+  box-shadow:0 40px 70px -34px rgba(16,32,31,.6)}
+#menu .note.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:28px}
+#menu .note.wide > div{flex:1}
+#menu .note .idx{color:var(--ink-3);font-size:9px}
+#menu .note.dark .idx{color:rgba(227,232,222,.55)}
+#menu .note h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.02}
+#menu .note.dark h3 em{color:var(--orange-2)}
+#menu .note p{font-size:14px;line-height:1.6;color:var(--ink-2);max-width:440px}
+#menu .note.dark p{color:rgba(227,232,222,.74)}
+#menu .arcBox{margin-top:auto;padding-top:10px}
+#menu .arcBox svg{width:100%;max-width:360px;height:auto;display:block;overflow:visible}
+#menu .draw{stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600);transition:stroke-dashoffset 1.9s var(--ease) .25s}
+#menu .in .draw{stroke-dashoffset:0}
+#menu .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+#menu .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--line);font-size:9px;color:var(--ink-2)}
+#menu .chip i{width:14px;height:14px;border-radius:50%}
+#menu .eye{width:150px;height:150px;flex:none}
+#menu .eye .ring{transform-origin:75px 75px;animation:fpSpin 18s linear infinite}
+@keyframes fpSpin{to{transform:rotate(360deg)}}
+#menu .stats{margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:26px;overflow:hidden;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));color:var(--paper);box-shadow:0 40px 70px -34px rgba(16,32,31,.6)}
+#menu .stats > div{padding:28px 26px 30px;border-left:1px solid rgba(227,232,222,.09);display:flex;flex-direction:column;gap:14px;min-width:0}
+#menu .stats > div:first-child{border-left:none}
+#menu .stats .mono{color:rgba(227,232,222,.55);font-size:9px}
+#menu .stats .big{font-family:var(--serif);font-size:46px;line-height:1;white-space:nowrap}
+#menu .stats .big em{font-style:italic;color:var(--orange)}
+#menu .ruler{position:relative;height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(227,232,222,.35) 0 1px,transparent 1px 10px)}
+#menu .ruler i{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:2px;background:linear-gradient(90deg,var(--orange-2),var(--orange));transition:width 1.6s var(--ease) .3s}
+#menu .in .ruler i{width:80%}
+#menu .circs{display:flex;align-items:center;gap:10px}
+#menu .circs i{width:22px;height:22px;border-radius:50%;background:var(--paper)}
+#menu .circs i + i{background:none;border:1.5px dashed rgba(227,232,222,.5)}
+#menu .shim{height:8px;border-radius:4px;background:linear-gradient(90deg,#0E7C86,#1f5fa8,#5FB3A9,#0E7C86);background-size:300% 100%;animation:fpShim 3.2s linear infinite}
+@keyframes fpShim{to{background-position:300% 0}}
+#menu .closing{text-align:center;margin-top:76px;display:flex;flex-direction:column;align-items:center;gap:26px}
+#menu .closing p{font-family:var(--serif);font-size:clamp(32px,4.2vw,58px);line-height:1}
+#menu .closing p em{font-style:italic;color:var(--teal)}
+#menu .up{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--dl,0ms)}
+#menu .up.in{opacity:1;transform:none}
+
+/* tablets / narrow windows: copy and cards flow below the hider */
+@media (max-width:900px) and (min-height:561px){
+  #menu{--gx:max(16px,var(--sl));--gr:max(16px,var(--sr))}
+  #menu .links,#menu .signin.desk{display:none}
+  #menu .hxWord{font-size:22vw}
+  #menu .hx{height:auto;min-height:100svh;display:flex;flex-direction:column;padding:46svh var(--gr) 24px var(--gx)}
+  #menu .hxStage{bottom:auto;height:60svh}
+  #menu .hxShade{background:linear-gradient(0deg,var(--bg) 0%,var(--bg) 52%,rgba(182,195,176,0) 72%)}
+  #menu .hxCopy,#menu .hxSide,#menu .strip{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:100%;max-width:none}
+  #menu .hxSide{margin-top:34px;max-width:520px}
+  #menu .hcard.two{margin-top:0}
+  #menu .strip{margin-top:30px;grid-template-columns:1fr auto}
+  #menu .strip .mid{display:none}
+  #menu .why{padding:80px var(--gr) 70px var(--gx)}
+  #menu .whyHead{grid-template-columns:1fr;gap:20px}
+  #menu .bento{grid-template-columns:1fr}
+  #menu .note.dark,#menu .note.wide{grid-row:auto;grid-column:auto}
+  #menu .stats{grid-template-columns:repeat(2,1fr)}
+  #menu .stats > div:nth-child(3){border-left:none}
+  #menu .stats > div:nth-child(n+3){border-top:1px solid rgba(227,232,222,.09)}
+}
+/* phones held sideways (the way this game is played): compact hero, hider on the right */
+@media (max-height:560px) and (orientation:landscape){
+  #menu{--gx:max(20px,var(--sl));--gr:max(20px,var(--sr))}
+  #menu .hxNav{padding-top:max(12px,var(--st))}
+  #menu .links,#menu .signin.desk{display:none}
+  #menu .hxWord{top:11vh;font-size:min(17vw,42vh)}
+  #menu .hxCopy{top:max(58px,calc(var(--st) + 46px));transform:none;max-width:min(400px,48vw)}
+  #menu h1{font-size:clamp(28px,4.6vw,42px);margin:10px 0 8px}
+  #menu .lede{font-size:12.5px;line-height:1.5}
+  #menu .field{margin:12px 0 12px;padding-bottom:6px}
+  #menu .cta{padding:5px 5px 5px 18px;font-size:13px}
+  #menu .cta i{width:28px;height:28px}
+  #menu .watch{margin-top:8px;font-size:13px}
+  #menu .err{margin-top:6px}
+  #menu .hxSide{display:none}
+  #menu .strip{grid-template-columns:1fr auto;bottom:max(12px,var(--sb));left:auto;width:auto}
+  #menu .strip > div:first-child,#menu .strip .mid{display:none}
+  #menu .hxShade{background:linear-gradient(90deg,rgba(182,195,176,.8) 0%,rgba(182,195,176,0) 46%)}
+}
+@media (max-height:400px) and (orientation:landscape){ #menu .lede{display:none} }
+@media (max-width:900px) and (max-height:560px) and (orientation:landscape){
+  #menu .why{padding:70px var(--gr) 60px var(--gx)}
+  #menu .whyHead{grid-template-columns:1fr;gap:18px}
+  #menu .bento{grid-template-columns:1fr 1fr}
+  #menu .note.dark{grid-row:span 2}
+  #menu .note.wide{grid-column:span 2}
+  #menu .stats{grid-template-columns:repeat(2,1fr)}
+  #menu .stats > div:nth-child(3){border-left:none}
+  #menu .stats > div:nth-child(n+3){border-top:1px solid rgba(227,232,222,.09)}
+}
+@media (prefers-reduced-motion:reduce){
+  #menu .rv,#menu .up,#menu .thumb canvas,#menu .draw,#menu .ruler i{transition:none!important}
+  #menu .shim,#menu .eye .ring{animation:none}
+}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -352,7 +580,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 // intro: show for 3 seconds (tap to skip), then fade into the game menu
 (function () {
   var s = document.getElementById('splash'), done = false;
-  function close() { if (done) return; done = true; s.classList.add('out'); setTimeout(function () { s.remove(); }, 700); }
+  function close() { if (done) return; done = true; window.__introDone = true; s.classList.add('out'); setTimeout(function () { s.remove(); }, 700); }
   setTimeout(close, 3000);
   s.addEventListener('click', close);
 })();
@@ -360,40 +588,140 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 <div id="game"></div>
 <div id="danger"></div>
 
-<!-- MENU (create / join a room) -->
+<!-- MENU: cinematic front page (create / join a room) -->
 <div id="menu" class="screen">
-  <div class="page">
-    <div class="pageHead">
-      <div class="logoT"><span class="gh">👻</span> Hide <span>&amp;</span> Seek<b>3D</b></div>
-      <div style="flex:1"></div>
-      <button class="sec iconBtn" id="menuRules" title="Rules">📜</button>
-      <button class="sec iconBtn" id="setBtn" title="Settings">⚙️</button>
-    </div>
-    <div class="pg2">
-      <div class="col">
-        <div class="pvBox stage" id="menuPv"><div class="stageName" id="stageName"></div><div class="hint">drag to spin</div></div>
-        <button class="sec" id="custBtn">👕 Change outfit</button>
+  <section class="hx" id="hx">
+    <div class="hxWord" aria-hidden="true">Hide &amp; <i>Seek</i></div>
+    <div class="hxStage" id="menuPv"></div>
+    <div class="hxShade"></div>
+
+    <nav class="hxNav rv" style="--d:0">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="9" fill="#0E7C86"/><path d="M2 14 Q6 10 9 13 Q12 9 15 13 Q18 10 22 14 V23 H2Z" fill="#10201F"/><circle cx="9.2" cy="9.4" r="1.4" fill="#E3E8DE"/><circle cx="14.8" cy="9.4" r="1.4" fill="#E3E8DE"/></svg>
+        HIDE &amp; SEEK
       </div>
-      <div class="col scroll">
-        <div class="card">
-          <label>😎 Your name</label>
-          <input id="nameIn" maxlength="14" placeholder="Enter your name" />
-          <button id="createBtn" class="big full">🏠 Create Room</button>
-          <div class="divider">or join a friend's room</div>
-          <div class="row">
-            <input id="codeIn" maxlength="5" placeholder="CODE" />
-            <button id="joinBtn" class="sec" style="flex:.6">🚪 Join</button>
+      <div class="links mono">
+        <button id="lnkHow">How to play</button><b>·</b><button id="lnkPlaces">Places</button><b>·</b><button id="lnkOutfits">Outfits</button><b>·</b><button id="setBtn">Settings</button>
+      </div>
+      <div class="navR">
+        <button class="signin desk mono" id="menuRules">Rules</button>
+        <button class="signin mono" id="custBtn">Outfit</button>
+        <button class="pillDark mono" id="navPlay">Play now</button>
+      </div>
+    </nav>
+
+    <div class="hxCopy">
+      <div class="eyebrow mono rv" style="--d:1"><span></span>Online 3D · 2–<i data-cfg="players" style="font-style:normal">10</i> players</div>
+      <h1 class="rv" style="--d:2">Hide where they'll <em>never</em> look</h1>
+      <p class="lede rv" style="--d:3">Run, crouch, slip into a closet — or turn into a chair. One seeker, <span data-cfg="places">9</span> places, and the music speeds up when they get close.</p>
+      <div class="rv" style="--d:4">
+        <label class="field"><span class="mono">Player name</span><input id="nameIn" maxlength="14" placeholder="Enter your name" autocomplete="off" /></label>
+        <div class="ctaRow">
+          <button id="createBtn" class="cta">Create a room <i>→</i></button>
+          <div class="join"><input id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Room code" /><button id="joinBtn">Join</button></div>
+        </div>
+        <div class="err" id="menuErr"></div>
+        <button class="watch" id="lnkHow2">How to play ↗</button>
+      </div>
+    </div>
+
+    <aside class="hxSide">
+      <div class="trust rv" style="--d:5">
+        <div class="avs"><i></i><i></i><i></i><i></i></div>
+        <div><b>Up to <span data-cfg="players">10</span> friends</b><span class="mono">one room code</span></div>
+      </div>
+      <div class="cards">
+        <article class="hcard rv" style="--d:6">
+          <header class="mono"><span>Hiders</span><span>/ 01</span></header>
+          <div class="thumb"><canvas data-crop="head"></canvas><em>Peek over the hedge</em></div>
+          <div class="stat"><span data-cfg="places">9</span> places</div>
+          <div class="dots"><i></i><i></i><i></i></div>
+        </article>
+        <article class="hcard two rv" style="--d:7">
+          <header class="mono"><span>Disguise</span><span>/ 02</span></header>
+          <div class="thumb"><canvas data-crop="fit"></canvas><em>Your outfit, your cover</em></div>
+          <div class="stat"><span data-cfg="props">16</span> objects</div>
+          <div class="dots"><i></i><i></i><i></i></div>
+        </article>
+      </div>
+    </aside>
+
+    <div class="strip mono rv" style="--d:8">
+      <div>Hider 01 <span class="sp" id="stageName">You</span></div>
+      <div class="mid"><span data-cfg="games">10</span> games · <span data-cfg="seek">2</span> min hunt</div>
+      <button class="replay mono" id="hxReplay">↻ Replay</button>
+    </div>
+  </section>
+
+  <section class="why" id="why">
+    <div class="wrap">
+      <div class="whyHead">
+        <div class="up">
+          <div class="kicker mono"><b>02</b> Field notes — how to hide</div>
+          <h2>Wait, read the room, then <em>vanish</em> in one clean move</h2>
+        </div>
+        <p class="up" style="--dl:120ms">Every round starts the same way: the seeker counts with eyes closed and you get <span data-cfg="hide">30</span> seconds. The best hiders don't run the furthest — they pick the spot nobody checks, stay still, and listen for the music.</p>
+      </div>
+
+      <div class="bento">
+        <article class="note dark up">
+          <div class="idx mono">Note 01 · Disguise</div>
+          <h3>Become the <em>furniture</em></h3>
+          <p>Stand next to a chair, a vase, a barrel or a sofa and turn into it. <span data-cfg="props">16</span> objects to become — but a chair that walks around gives itself away.</p>
+          <div class="arcBox">
+            <svg viewBox="0 0 320 190" aria-hidden="true">
+              <line x1="10" y1="170" x2="310" y2="170" stroke="rgba(227,232,222,.18)" stroke-dasharray="3 6"/>
+              <path class="draw" style="--len:420" d="M34 150 C 90 10, 210 -10, 282 132" fill="none" stroke="#E8732A" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="34" cy="150" r="6" fill="#E3E8DE"/>
+              <rect x="270" y="132" width="24" height="26" rx="3" fill="none" stroke="#F3A15E" stroke-width="2"/>
+              <line x1="270" y1="146" x2="294" y2="146" stroke="#F3A15E" stroke-width="2"/>
+              <text x="20" y="186" fill="rgba(227,232,222,.6)" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="2">HIDER</text>
+              <text x="262" y="186" fill="rgba(227,232,222,.6)" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="2">CHAIR</text>
+            </svg>
           </div>
-          <div class="err" id="menuErr"></div>
-        </div>
-        <div class="feats">
-          <div><b>🗺 5</b>places</div>
-          <div><b>🎮 10</b>games</div>
-          <div><b>👥 10</b>players</div>
+        </article>
+        <article class="note up" style="--dl:90ms">
+          <div class="idx mono">Note 02 · Places</div>
+          <h3><span data-cfg="places">9</span> places, <em>9 plans</em></h3>
+          <p>A house with a pool, an office of glass rooms, a hotel courtyard, a museum of long galleries — and more.</p>
+          <div class="chips mono"><span class="chip"><i style="background:#7cb342"></i>House</span><span class="chip"><i style="background:#546e7a"></i>Office</span><span class="chip"><i style="background:#c98d6b"></i>Hotel</span><span class="chip"><i style="background:#d4af37"></i>Museum</span></div>
+        </article>
+        <article class="note up" style="--dl:180ms">
+          <div class="idx mono">Note 03 · Cover</div>
+          <h3>Under the <em>tablecloth</em></h3>
+          <p>Crouch to crawl under long tables, slip into closets and changing rooms, or vanish into a bush. Markers show the best spots while you hide.</p>
+        </article>
+        <article class="note wide up" style="--dl:120ms">
+          <div>
+            <div class="idx mono">Note 04 · Stillness</div>
+            <h3 style="margin:12px 0">The ghost music <em>knows</em></h3>
+            <p>When a seeker comes close the screen edges glow red and the music speeds up. Don't run — stay still and let them walk past.</p>
+          </div>
+          <svg class="eye" viewBox="0 0 150 150" aria-hidden="true">
+            <g class="ring"><circle cx="75" cy="75" r="66" fill="none" stroke="#10201F" stroke-opacity=".25" stroke-dasharray="2 7"/></g>
+            <circle cx="75" cy="75" r="48" fill="none" stroke="#0E7C86" stroke-opacity=".5"/>
+            <path d="M27 75 Q75 33 123 75 Q75 117 27 75Z" fill="#E3E8DE" stroke="#10201F" stroke-width="2"/>
+            <circle cx="75" cy="75" r="15" fill="#0E7C86"/><circle cx="75" cy="75" r="6" fill="#10201F"/><circle cx="80" cy="70" r="2.6" fill="#fff"/>
+            <line x1="75" y1="2" x2="75" y2="18" stroke="#E8732A" stroke-width="2"/><line x1="75" y1="132" x2="75" y2="148" stroke="#E8732A" stroke-width="2"/>
+          </svg>
+        </article>
+      </div>
+
+      <div class="stats up">
+        <div><span class="mono">Players</span><div class="big">2–<span data-cfg="players">10</span></div><div class="ruler"><i></i></div></div>
+        <div><span class="mono">Hide time</span><div class="big"><span data-cfg="hide">30</span> s</div><div class="circs"><i></i><i></i></div></div>
+        <div><span class="mono">Places</span><div class="big"><span data-cfg="places">9</span></div><div class="shim"></div></div>
+        <div><span class="mono">Catch</span><div class="big"><em>One touch</em></div>
+          <svg viewBox="0 0 160 22" style="width:100%;max-width:180px;height:22px;overflow:visible" aria-hidden="true"><path class="draw" style="--len:190" d="M2 18 C 40 18, 60 2, 90 6 S 140 20, 158 4" fill="none" stroke="#E8732A" stroke-width="2" stroke-linecap="round"/></svg>
         </div>
       </div>
+
+      <div class="closing up">
+        <p>The seeker is counting. <em>Ready?</em></p>
+        <button class="cta" id="whyPlay">Create a room <i>→</i></button>
+      </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <!-- SETTINGS (outfit, look, controls) -->
@@ -454,8 +782,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
           <div class="err info" id="lobbyErr"></div>
         </div>
         <div class="card places">
-          <div class="sub">🗺 <b style="color:#fff">10 games</b> in <b style="color:#fff">5 places</b> — best player wins 👑</div>
-          <div class="chips"><span class="chip">🛍️ Mall</span><span class="chip">🛒 Supermarket</span><span class="chip">🏫 School</span><span class="chip">🏡 Village</span><span class="chip">🚢 Port</span></div>
+          <div class="sub">🗺 <b style="color:#fff">10 games</b> in <b style="color:#fff">9 places</b> — best player wins 👑</div>
+          <div class="chips"><span class="chip">🛍️ Mall</span><span class="chip">🛒 Supermarket</span><span class="chip">🏫 School</span><span class="chip">🏡 Village</span><span class="chip">🚢 Port</span><span class="chip">🏠 House</span><span class="chip">🏢 Office</span><span class="chip">🏨 Hotel</span><span class="chip">🏛 Museum</span></div>
         </div>
       </div>
       <div class="col">
@@ -495,7 +823,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
     <div id="crInd">🧎 Crouching</div>
     <div id="stamina"><div></div></div>
   </div>
-  <div id="help">WASD / Arrows – move • Shift – sprint • Space – jump • <b>C</b> – crouch<br>Mouse – look • Scroll – zoom • Esc – free mouse</div>
+  <div id="help">WASD / Arrows – move • Shift – sprint • Space – jump • <b>C</b> – crouch • <b>E</b> – disguise<br>Mouse – look • Scroll – zoom • Esc – free mouse</div>
 </div>
 
 <div id="blind" class="hidden">
@@ -528,6 +856,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   <div class="tbtn big" id="jumpBtn"><i>▲</i><span>JUMP</span></div>
   <div class="tbtn" id="crouchBtn"><i>🧎</i><span>CROUCH</span></div>
   <div class="tbtn" id="runBtn"><i>⚡</i><span>RUN</span></div>
+  <div class="tbtn hidden" id="dgBtn"><i>🎭</i><span>DISGUISE</span></div>
 </div>
 
 <!-- RULES popup (shown before the game starts; 📜 opens it any time) -->
@@ -620,7 +949,7 @@ const G = {
   loc: 0, order: null, matchSeed: 0, roundSeed: 0, firstOut: [], nextSeek: [],
   nextNames: [], nextLoc: -1, champ: null, likes: new Set(), likedLocal: false
 };
-const me = { x: 0, y: 0, z: 0, vy: 0, onGround: true, ry: 0, mv: 0, stamina: 1, crouch: false, crV: 0 };
+const me = { x: 0, y: 0, z: 0, vy: 0, onGround: true, ry: 0, mv: 0, stamina: 1, crouch: false, crV: 0, dg: '' };
 const cam = { yaw: 0, pitch: 0.35, dist: 7 };
 const keys = {};
 let myName = localStorage.getItem('hs3d-name') || '';
@@ -634,7 +963,7 @@ const myPlayer = () => G.players.get(G.myId);
    RENDERER / SCENE
    ========================================================= */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.25 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -648,7 +977,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x557744, 0.95));
 const sun = new THREE.DirectionalLight(0xffffff, 1.35);
 sun.position.set(30, 55, 20);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 160 });
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.bias = -0.0005;
@@ -829,7 +1158,9 @@ function plaza(col, r = 7) {
   ring.rotation.x = -Math.PI / 2;
 }
 function crate(x, z, s, stack) {
-  addBox(x, z, s, s, s, pick(crateMats));
+  const ci = (RND() * 3) | 0;
+  addBox(x, z, s, s, s, crateMats[ci]);
+  props.push({ x, z, y: 0, code: `crate:${+s.toFixed(2)}:${ci}` });
   if (stack) { const s2 = s * R(0.55, 0.8); addBox(x, z, s2, s2, s2, pick(crateMats), s); }
   hideSpots.push([x + s * 0.9, z]);
 }
@@ -876,21 +1207,14 @@ function bush(x, z, r) {
   for (let k = 0; k < 4; k++) addMesh(new THREE.IcosahedronGeometry(r * R(0.6, 0.85), 1), bm, x + R(-0.5, 0.5) * r, r * R(0.5, 0.8), z + R(-0.5, 0.5) * r);
   bushes.push([x, z, r]); hideSpots.push([x, z]);
 }
-function plantPot(x, z) {
-  addMesh(new THREE.CylinderGeometry(0.45, 0.35, 0.7, 12), mat(0xbf8a5a), x, 0.35, z, true);
-  addCollider(x, z, 0.8, 0.8, 0.7);
-  addMesh(new THREE.IcosahedronGeometry(0.85, 1), mat(0x388e3c, { flatShading: true }), x, 1.3, z);
-}
+function plantPot(x, z) { prop(x, z, 'pot', 1, 0); }
 function rock(x, z, s) {
   const h = s * R(0.6, 0.9);
   const m = addMesh(new THREE.DodecahedronGeometry(s * 0.62, 0), mat(0x9e9e9e, { flatShading: true }), x, h * 0.45, z, true);
   m.scale.y = h / (s * 1.1); m.rotation.y = RND() * 6;
   addCollider(x, z, s * 0.9, s * 0.9, h);
 }
-function barrel(x, z, col) {
-  addMesh(new THREE.CylinderGeometry(0.42, 0.42, 1.2, 14), mat(col), x, 0.6, z, true);
-  addCollider(x, z, 0.8, 0.8, 1.2);
-}
+function barrel(x, z, col) { prop(x, z, 'barrel', 1, Math.max(0, PROP_INFO.barrel.cols.indexOf(col))); }
 // lookout tower with steps (great view for seekers, risky for hiders)
 function tower(x, z, m) {
   addBox(x + 1.8, z, 4, 4, 3, m);
@@ -944,6 +1268,154 @@ function shop(cx, cz, S, door, wm, name, signBg) {
   for (const su of [-1, 1]) hideSpots.push(P(su * (S / 2 - 1.9), -S / 2 + 1.2));
 }
 
+
+/* ---------- objects you can turn into (🎭 disguise) ---------- */
+const PROP_INFO = {
+  crate: { n: '📦 crate', sz: [1, 1, 1], cols: [0xffffff, 0xe0c9a6, 0xcfa77a] },
+  barrel: { n: '🛢 barrel', sz: [0.8, 0.8, 1.2], cols: [0x1565c0, 0xc62828, 0x2e7d32] },
+  pot: { n: '🪴 plant', sz: [0.8, 0.8, 0.7], cols: [0xbf8a5a, 0x8d6e63, 0xeceff1] },
+  chair: { n: '🪑 chair', sz: [0.55, 0.55, 0.95], cols: [0x8d6e63, 0x1e88e5, 0xe53935, 0x43a047, 0x37474f] },
+  box: { n: '📦 box', sz: [0.8, 0.7, 0.6], cols: [0xc8a06a, 0xb08850] },
+  vase: { n: '🏺 vase', sz: [0.6, 0.6, 1.0], cols: [0x1e88e5, 0xfafafa, 0xc62828, 0x00897b] },
+  cone: { n: '🚧 cone', sz: [0.55, 0.55, 0.75], cols: [0xff6d00, 0xfdd835] },
+  bin: { n: '🗑 bin', sz: [0.62, 0.62, 0.9], cols: [0x546e7a, 0x2e7d32, 0x1565c0] },
+  lamp: { n: '💡 lamp', sz: [0.45, 0.45, 1.8], cols: [0xfff3e0, 0xffcc80, 0xb3e5fc] },
+  sofa: { n: '🛋 sofa', sz: [1.8, 0.9, 1.0], cols: [0x5d4037, 0x1565c0, 0x6a1b9a, 0x2e7d32, 0x9e9e9e] },
+  desk: { n: '🖥 desk', sz: [1.4, 0.75, 0.8], cols: [0x8d6e63, 0xeeeeee, 0x5d4037] },
+  cabinet: { n: '🗄 cabinet', sz: [0.9, 0.55, 1.8], cols: [0xeceff1, 0x795548, 0x546e7a] },
+  statue: { n: '🗿 statue', sz: [0.75, 0.75, 2.1], cols: [0xe8e8e8, 0xd4a537, 0x8d6e63] },
+  tv: { n: '📺 TV', sz: [1.2, 0.45, 1.2], cols: [0x5d4037, 0x212121, 0xeeeeee] },
+  fridge: { n: '🧊 fridge', sz: [0.8, 0.75, 1.8], cols: [0xfafafa, 0xb0bec5, 0xe53935] },
+  bed: { n: '🛏 bed', sz: [1.45, 2.05, 0.7], cols: [0x1e88e5, 0xe53935, 0x43a047, 0xfdd835, 0x8e24aa] },
+};
+const PROP_SQUARE = (k) => { const z = PROP_INFO[k].sz; return Math.abs(z[0] - z[1]) < 0.15; };
+const props = [];        // {x, z, y, code} every object on the map you can turn into
+// a disguise is a short code: "kind:size:color", e.g. "chair:1:2"
+const validDg = (c) => typeof c === 'string' && /^[a-z]{2,8}:\d{1,2}(\.\d{1,2})?:\d$/.test(c) && !!PROP_INFO[c.split(':')[0]];
+const propName = (c) => (PROP_INFO[(c || '').split(':')[0]] || PROP_INFO.box).n;
+function propModel(code) {
+  const [kind, ss, cc] = code.split(':'), sc = +ss || 1, info = PROP_INFO[kind] || PROP_INFO.box, ci = +cc || 0;
+  const col = info.cols[ci % info.cols.length];
+  const g = new THREE.Group();
+  const part = (geo, m, x, y, z, sh = true) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = sh && !isTouch; o.receiveShadow = true; g.add(o); return o; }; // phones: no object shadows = smoother
+  const box = (w, h, d, m, x, y, z, sh) => { const o = part(geoBox, m, x, y, z, sh); o.scale.set(w, h, d); return o; };
+  const cyl = (key, rt, rb, h, seg = 14) => cgeo(key, () => new THREE.CylinderGeometry(rt, rb, h, seg));
+  switch (kind) {
+    case 'crate': box(1, 1, 1, crateMats[ci % 3], 0, 0.5, 0); break;
+    case 'barrel':
+      part(cyl('barrel', 0.42, 0.42, 1.2), mat(col), 0, 0.6, 0);
+      for (const y of [0.25, 0.95]) { const r = part(cgeo('bRing', () => new THREE.TorusGeometry(0.425, 0.025, 6, 20)), mat(0x263238), 0, y, 0, false); r.rotation.x = Math.PI / 2; }
+      break;
+    case 'pot':
+      part(cyl('pot', 0.45, 0.35, 0.7, 12), mat(col), 0, 0.35, 0);
+      part(cgeo('potLeaf', () => new THREE.IcosahedronGeometry(0.85, 1)), mat(0x388e3c, { flatShading: true }), 0, 1.3, 0);
+      break;
+    case 'chair': {
+      const m = mat(col, { roughness: 0.7 });
+      box(0.52, 0.08, 0.52, m, 0, 0.47, 0); box(0.52, 0.5, 0.06, m, 0, 0.75, -0.23);
+      for (const sx of [-0.22, 0.22]) for (const sz of [-0.22, 0.22]) box(0.05, 0.45, 0.05, mat(0x3e2723), sx, 0.22, sz, false);
+      break;
+    }
+    case 'box': box(0.8, 0.6, 0.7, mat(col, { roughness: 0.95 }), 0, 0.3, 0); box(0.82, 0.012, 0.14, mat(0xe8d5a8), 0, 0.606, 0, false); break;
+    case 'vase': {
+      const m = mat(col, { roughness: 0.3 });
+      part(cyl('vaseB', 0.3, 0.2, 0.55), m, 0, 0.275, 0); part(cyl('vaseT', 0.13, 0.3, 0.4), m, 0, 0.75, 0); part(cyl('vaseL', 0.16, 0.13, 0.08), m, 0, 0.99, 0, false);
+      break;
+    }
+    case 'cone':
+      part(cgeo('cone', () => new THREE.ConeGeometry(0.28, 0.72, 16)), mat(col), 0, 0.41, 0);
+      part(cyl('coneBand', 0.17, 0.2, 0.1, 16), mat(0xffffff), 0, 0.42, 0, false);
+      box(0.55, 0.05, 0.55, mat(col), 0, 0.025, 0, false);
+      break;
+    case 'bin': part(cyl('bin', 0.3, 0.26, 0.85), mat(col), 0, 0.425, 0); part(cyl('binLid', 0.33, 0.33, 0.06), mat(0x263238), 0, 0.88, 0, false); break;
+    case 'sofa': {
+      const m = mat(col, { roughness: 0.9 });
+      box(1.8, 0.42, 0.85, m, 0, 0.3, 0); box(1.8, 0.55, 0.22, m, 0, 0.75, -0.32);
+      for (const sx of [-0.82, 0.82]) box(0.2, 0.6, 0.85, m, sx, 0.4, 0, false);
+      for (const sx of [-0.42, 0.42]) box(0.78, 0.12, 0.6, mat(col, { roughness: 1, emissive: 0x111111 }), sx, 0.56, 0.08, false);
+      break;
+    }
+    case 'desk': {
+      const m = mat(col, { roughness: 0.6 });
+      box(1.4, 0.06, 0.72, m, 0, 0.74, 0); for (const sx of [-0.67, 0.67]) box(0.05, 0.72, 0.7, m, sx, 0.36, 0, false);
+      box(0.42, 0.5, 0.62, m, 0.42, 0.45, 0, false);
+      box(0.5, 0.32, 0.04, mat(0x212121, { emissive: 0x0d47a1 }), -0.2, 0.95, -0.2); // computer screen
+      break;
+    }
+    case 'cabinet':
+      box(0.9, 1.8, 0.5, mat(col, { roughness: 0.6 }), 0, 0.9, 0);
+      for (const y of [0.45, 0.9, 1.35]) box(0.86, 0.015, 0.02, mat(0x37474f), 0, y, 0.255, false);
+      for (const y of [0.68, 1.13, 1.58]) box(0.16, 0.03, 0.04, mat(0xb0bec5, { metalness: 0.7 }), 0, y, 0.27, false);
+      break;
+    case 'statue': {
+      const m = mat(col, { roughness: 0.45, metalness: ci === 1 ? 0.6 : 0.1 });
+      box(0.72, 0.9, 0.72, mat(0xf5f5f5, { roughness: 0.4 }), 0, 0.45, 0);
+      part(cyl('stBody', 0.17, 0.26, 0.85, 12), m, 0, 1.33, 0);
+      part(cgeo('stHead', () => new THREE.SphereGeometry(0.17, 14, 10)), m, 0, 1.93, 0);
+      for (const sx of [-0.24, 0.24]) { const a = part(cyl('stArm', 0.05, 0.06, 0.55, 8), m, sx, 1.42, 0.05, false); a.rotation.z = sx > 0 ? -0.35 : 0.35; }
+      break;
+    }
+    case 'tv':
+      box(1.2, 0.5, 0.42, mat(col, { roughness: 0.7 }), 0, 0.25, 0);
+      box(1.1, 0.64, 0.06, mat(0x111111, { roughness: 0.3 }), 0, 0.86, -0.05);
+      box(1.0, 0.54, 0.01, mat(0x1a237e, { emissive: 0x1a3a7a, roughness: 0.2 }), 0, 0.86, -0.015, false);
+      break;
+    case 'fridge':
+      box(0.78, 1.8, 0.72, mat(col, { roughness: 0.35 }), 0, 0.9, 0);
+      box(0.76, 0.015, 0.02, mat(0x78909c), 0, 1.15, 0.365, false);
+      for (const y of [0.75, 1.45]) box(0.04, 0.3, 0.05, mat(0x90a4ae, { metalness: 0.7 }), 0.3, y, 0.39, false);
+      break;
+    case 'bed':
+      box(1.45, 0.42, 2.05, mat(0x6d4c41), 0, 0.21, 0);
+      box(1.4, 0.16, 1.98, mat(0xfafafa), 0, 0.5, 0, false);
+      box(1.42, 0.08, 1.3, mat(col, { roughness: 0.95 }), 0, 0.6, 0.33, false);
+      box(0.95, 0.13, 0.36, mat(0xffffff), 0, 0.64, -0.75, false);
+      box(1.45, 0.6, 0.08, mat(0x5d4037), 0, 0.72, -1.02, false);
+      break;
+    case 'lamp':
+      part(cyl('lampB', 0.2, 0.25, 0.05), mat(0x424242), 0, 0.025, 0, false);
+      part(cyl('lampP', 0.03, 0.03, 1.5, 8), mat(0x424242), 0, 0.78, 0, false);
+      part(cyl('lampS', 0.18, 0.3, 0.38, 16), mat(col, { emissive: 0x332200 }), 0, 1.62, 0);
+      break;
+  }
+  if (sc !== 1) g.scale.setScalar(sc);
+  return g;
+}
+// put an object on the map (it blocks you, and hiders can turn into it)
+function prop(x, z, kind, sc = 1, c = 0, y0 = 0, quarter = null) {
+  const code = `${kind}:${+sc.toFixed(2)}:${c}`, info = PROP_INFO[kind], m = propModel(code);
+  // square objects can face any way; long ones (sofa, bed…) only turn in 90° steps so they fit their spot
+  const q = quarter == null ? (RND() * 4) | 0 : quarter;
+  m.position.set(x, y0, z); m.rotation.y = kind === 'crate' ? 0 : PROP_SQUARE(kind) ? RND() * Math.PI * 2 : q * Math.PI / 2;
+  mapGroup.add(m);
+  const sw = !PROP_SQUARE(kind) && q % 2 === 1;
+  addCollider(x, z, (sw ? info.sz[1] : info.sz[0]) * sc, (sw ? info.sz[0] : info.sz[1]) * sc, info.sz[2] * sc, y0);
+  props.push({ x, z, y: y0, code });
+}
+const randCol = (kind) => (RND() * PROP_INFO[kind].cols.length) | 0;
+// a group of the same object — a disguised player standing among them is hard to spot
+function propCluster(kinds, area) {
+  const p = place(4.4, 3.4, 1.2, 40, area);
+  if (!p) return;
+  const kind = pick(kinds), c = randCol(kind), n = 3 + ((RND() * 4) | 0);
+  for (let i = 0; i < n; i++) prop(p[0] + ((i % 3) - 1) * 1.35 + R(-0.15, 0.15), p[1] + (((i / 3) | 0) - 0.5) * 1.4 + R(-0.15, 0.15), kind, 1, RND() < 0.75 ? c : randCol(kind));
+}
+function propScatter(kinds, n, area) {
+  for (let i = 0; i < n; i++) {
+    const kind = pick(kinds), sz = PROP_INFO[kind].sz, p = place(sz[0], sz[1], 1.0, 30, area);
+    if (p) prop(p[0], p[1], kind, 1, randCol(kind));
+  }
+}
+function nearestProp(b) {
+  let best = null, bd = 2.2;
+  for (const q of props) {
+    if (Math.abs(q.y - b.y) > 1) continue;
+    const d = Math.hypot(q.x - b.x, q.z - b.z);
+    if (d < bd) { bd = d; best = q; }
+  }
+  return best;
+}
+
 /* ---------- extra hiding places ---------- */
 const zone = (x, z, w, d, y0 = 0) => hideZones.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, minY: y0 - 0.2, maxY: y0 + 0.6 });
 const inZone = (b, z) => b.x > z.minX && b.x < z.maxX && b.z > z.minZ && b.z < z.maxZ && b.y > z.minY && b.y < z.maxY;
@@ -985,6 +1457,7 @@ function haystack(x, z) {
 function bigBush(x, z) { bush(x, z, 1.6); star(x, z); }
 // where am I hidden? ('' = not hidden)
 function hiddenHow(b) {
+  if (b.dg) return '🎭 you are a ' + propName(b.dg) + ' — stay still!';
   for (const [bx, bz, br] of bushes) if (Math.hypot(b.x - bx, b.z - bz) < br * 0.85 && b.y < 0.6) return '🌿 inside a bush / tent';
   for (const z of hideZones) if (inZone(b, z)) return b.y > 2 ? '🚪 hiding upstairs' : '🚪 inside a hiding place';
   if (b.crouch && !canStand(b)) return '🧎 under cover';
@@ -994,11 +1467,12 @@ function hiddenHow(b) {
 
 /* ---------- 2-floor building: stairs inside, rooms + hiding places upstairs, balcony, roof ---------- */
 // W x D = size (D >= 10 for the stairs). Returns true if it found room on the map.
-function upstairs(W, D, wallM, roofCol, name, signBg, area, floorCol = 0xd7ccc8) {
+function upstairs(W, D, wallM, roofCol, name, signBg, area, floorCol = 0xd7ccc8, at = null) {
   const bd = 2.0, S = Math.max(W, D + bd) + 1.5;
-  const p = place(S, S, 1.6, 150, area);
+  const p = at ? [at.x, at.z] : place(S, S, 1.6, 150, area);
+  if (at) reserve(at.x, at.z, S, S);
   if (!p) return false;
-  const door = (RND() * 4) | 0, F = [[0, -1], [0, 1], [-1, 0], [1, 0]][door], U = [Math.abs(F[1]), Math.abs(F[0])];
+  const door = at ? at.door : (RND() * 4) | 0, F = [[0, -1], [0, 1], [-1, 0], [1, 0]][door], U = [Math.abs(F[1]), Math.abs(F[0])];
   const cx = p[0] - F[0] * bd / 2, cz = p[1] - F[1] * bd / 2;          // leave room for the balcony at the front
   const P = (u, v) => [cx + U[0] * u + F[0] * v, cz + U[1] * u + F[1] * v]; // u = along the front, v = towards the front
   const dims = (wu, dv) => (F[0] === 0 ? [wu, dv] : [dv, wu]);
@@ -1069,6 +1543,15 @@ function upstairs(W, D, wallM, roofCol, name, signBg, area, floorCol = 0xd7ccc8)
   { const [x, z] = P(w - 1.2, d - 0.95); closet(x, z, back, cm, pick(CLOTH_COLS), 2.3, Y1); }
   { const [x, z] = P(-2.4, -d + 0.95); boxFort(x, z, front, Y1); }
   { const [x, z] = P(0.6, -0.3), [tw, td] = dims(2.4, 1.3); table(x, z, tw, td, mat(0x6d4c41), pick(CLOTH_COLS), Y1); }
+  // objects to disguise as (🎭)
+  const chc = randCol('chair');
+  for (const du of [-0.6, 0.6]) { const [x, z] = P(0.6 + du, 0.85); prop(x, z, 'chair', 1, chc, Y1); }
+  for (const du of [-0.55, 0.55]) { const [x, z] = P(w - 1.6 + du, 2.5); prop(x, z, 'chair', 1, chc); }
+  { const [x, z] = P(w - 0.55, 0); prop(x, z, 'lamp', 1, randCol('lamp'), Y1); }
+  { const [x, z] = P(w - 0.55, -1.2); prop(x, z, 'lamp', 1, randCol('lamp')); }
+  { const [x, z] = P(uH + 0.6, d - 0.6); prop(x, z, 'vase', 1, randCol('vase'), Y1); }
+  { const [x, z] = P(-w + 2.6, -d + 0.55); prop(x, z, 'bin', 1, randCol('bin')); }
+  { const [x, z] = P(-0.4, -d + 0.6); prop(x, z, 'box', 1, 0, Y1); }
   return true;
 }
 
@@ -1109,6 +1592,8 @@ function buildMall() {
   for (let i = 0; i < 10; i++) { const p = place(1, 1, 1.4, 40, 25); if (p) plantPot(p[0], p[1]); }
   for (let i = 0; i < 6; i++) { const al = RND() < 0.5, p = place(al ? 4 : 0.8, al ? 0.8 : 4, 1.6, 40, 23); if (p) shelf(p[0], p[1], al ? 4 : 0.8, al ? 0.8 : 4, 1.5, mat(0xffffff)); }
   for (let i = 0; i < 6; i++) { const s = R(0.9, 1.3), p = place(s, s, 1.4, 40, 24); if (p) crate(p[0], p[1], s, RND() < 0.4); }
+  for (let i = 0; i < 7; i++) propCluster(['chair', 'vase', 'bin', 'lamp', 'box', 'pot'], 24);
+  propScatter(['chair', 'vase', 'bin', 'lamp', 'box'], 12, 24);
 }
 function buildMarket() {
   floorPlane(marketTex); boundary(5, mat(0xdfe6e9));
@@ -1139,6 +1624,8 @@ function buildMarket() {
   for (let i = 0; i < 6; i++) { const p = place(2, 1.5, 1.4, 60); if (p) closet(p[0], p[1], (RND() * 4) | 0, mat(0x78909c), 0x455a64); } // staff lockers
   for (let i = 0; i < 12; i++) { const s = R(1.1, 1.6), p = place(s, s, 1.3, 40); if (p) crate(p[0], p[1], s, RND() < 0.5); }
   for (let i = 0; i < 4; i++) { const p = place(1, 1, 1.4, 40); if (p) plantPot(p[0], p[1]); }
+  for (let i = 0; i < 6; i++) propCluster(['box', 'crate', 'bin', 'chair'], HALF - 3);
+  propScatter(['box', 'bin', 'chair'], 10, HALF - 3);
 }
 function classroom(cx, cz) {
   const door = (RND() * 4) | 0, m = mat(pick([0xfff3e0, 0xe3f2fd, 0xf1f8e9, 0xfce4ec]));
@@ -1183,6 +1670,8 @@ function buildSchool() {
   for (let i = 0; i < 4; i++) { const p = place(2.6, 1.4, 1.6, 40); if (p) table(p[0], p[1], 2.4, 1.2, mat(0x8d6e63), pick(CLOTH_COLS)); } // picnic tables
   for (let i = 0; i < 6; i++) { const al = RND() < 0.5, p = place(al ? 2.4 : 0.6, al ? 0.6 : 2.4, 1.5, 40); if (p) bench(p[0], p[1], al); }
   for (let i = 0; i < 10; i++) { const s = R(1, 1.6), p = place(s, s, 1.4, 40); if (p) crate(p[0], p[1], s, RND() < 0.3); }
+  for (let i = 0; i < 7; i++) propCluster(['chair', 'box', 'bin', 'cone', 'pot'], HALF - 3);
+  propScatter(['chair', 'cone', 'bin', 'box'], 12, HALF - 3);
 }
 function buildVillage() {
   floorPlane(grassTex); boundary(4, mat(0x8d6e63));
@@ -1215,6 +1704,8 @@ function buildVillage() {
   for (let i = 0; i < 22; i++) { const p = place(1, 1, 1.6, 40); if (p) tree(p[0], p[1]); }
   for (let i = 0; i < 6; i++) { const p = place(3.4, 3.4, 1.4, 40); if (p) bigBush(p[0], p[1]); }
   for (let i = 0; i < 28; i++) { const r = R(1.1, 1.6), p = place(r * 2, r * 2, 1, 40); if (p) bush(p[0], p[1], r); }
+  for (let i = 0; i < 6; i++) propCluster(['crate', 'barrel', 'pot', 'chair', 'bin', 'box'], HALF - 3);
+  propScatter(['barrel', 'pot', 'chair', 'bin'], 10, HALF - 3);
 }
 function buildPort() {
   floorPlane(asphaltTex); boundary(4, mat(0x607d8b));
@@ -1244,6 +1735,345 @@ function buildPort() {
   for (let i = 0; i < 10; i++) { const p = place(2, 1.5, 1.4); if (p) boxFort(p[0], p[1], (RND() * 4) | 0); }
   for (let i = 0; i < 2; i++) { const p = place(3.4, 3.4, 1.6); if (p) tent(p[0], p[1], 0xff9800); }
   for (let i = 0; i < 6; i++) { const p = place(2, 1.5, 1.4); if (p) closet(p[0], p[1], (RND() * 4) | 0, mat(0x546e7a), 0x37474f); } // worker lockers
+  for (let i = 0; i < 7; i++) propCluster(['crate', 'barrel', 'cone', 'box', 'bin'], HALF - 3);
+  propScatter(['cone', 'barrel', 'box', 'bin'], 10, HALF - 3);
+}
+
+/* ---------- INDOOR places: each one has its OWN plan (house + garden, office floor, hotel resort, museum) ---------- */
+const TEXC = {}; const texOnce = (k, make) => TEXC[k] || (TEXC[k] = make()); // textures / materials are made once
+const glassMat = () => mat(0xa8dcf0, { transparent: true, opacity: 0.26, roughness: 0.05, depthWrite: false });
+const doorsAt = [];   // doorways of the current map (so paintings don't hang in a door)
+// can an object stand here? (keeps the spawn circle and the map edge clear)
+function fits(x, z, w, d, m) {
+  if (Math.hypot(x, z) < 5 + Math.max(w, d) / 2) return false;
+  if (Math.abs(x) + w / 2 > HALF - 1 || Math.abs(z) + d / 2 > HALF - 1) return false;
+  for (const o of occ) {
+    if (x - w / 2 - m < o.x + o.w / 2 && x + w / 2 + m > o.x - o.w / 2 &&
+        z - d / 2 - m < o.z + o.d / 2 && z + d / 2 + m > o.z - o.d / 2) return false;
+  }
+  return true;
+}
+// a free spot inside the rectangle ax..bx, az..bz
+function placeIn(ax, az, bx, bz, w, d, m = 0.45, tries = 50) {
+  if (bx - ax < w || bz - az < d) return null;
+  for (let k = 0; k < tries; k++) {
+    const x = R(ax + w / 2, bx - w / 2), z = R(az + d / 2, bz - d / 2);
+    if (fits(x, z, w, d, m)) { occ.push({ x, z, w, d }); return [x, z]; }
+  }
+  return null;
+}
+// a small toolkit to furnish one area (any rectangle)
+function furnish(x1, z1, x2, z2) {
+  const ax = Math.min(x1, x2), bx = Math.max(x1, x2), az = Math.min(z1, z2), bz = Math.max(z1, z2), cx = (ax + bx) / 2, cz = (az + bz) / 2;
+  const at = (w, d, m = 0.45) => placeIn(ax, az, bx, bz, w, d, m);
+  const faceIn = (x, z) => { const dx = cx - x, dz = cz - z; return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 3 : 2) : (dz > 0 ? 1 : 0); };
+  const T = {
+    put(kind, n = 1, c) {
+      for (let k = 0; k < n; k++) {
+        const sz = PROP_INFO[kind].sz, q = (RND() * 4) | 0, sw = !PROP_SQUARE(kind) && q % 2 === 1;
+        const p = at(sw ? sz[1] : sz[0], sw ? sz[0] : sz[1]);
+        if (p) prop(p[0], p[1], kind, 1, c == null ? randCol(kind) : c, 0, q);
+      }
+      return T;
+    },
+    group(kind, n = 4) { // same objects side by side — perfect for disguised hiders
+      const sq = PROP_SQUARE(kind), p = at(sq ? 4.2 : 5.8, 3.4, 0.4);
+      if (!p) return T;
+      const c = randCol(kind);
+      for (let i = 0; i < n; i++) prop(p[0] + ((i % 3) - 1) * (sq ? 1.3 : 1.9), p[1] + (((i / 3) | 0) - 0.5) * 1.5, kind, 1, RND() < 0.8 ? c : randCol(kind), 0, sq ? null : 0);
+      return T;
+    },
+    dining(cloth, chairs = true) { // table with a long cloth + chairs around it
+      const p = at(2.8, 3.6, 0.35);
+      if (!p) return T;
+      table(p[0], p[1], 2.4, 1.3, mat(0x6d4c41), cloth == null ? pick(CLOTH_COLS) : cloth);
+      if (chairs) { const cc = randCol('chair'); for (const sx of [-0.6, 0.6]) for (const sz of [-1.08, 1.08]) prop(p[0] + sx, p[1] + sz, 'chair', 1, cc); }
+      return T;
+    },
+    desks(n = 2) { // desk + office chair
+      for (let k = 0; k < n; k++) { const p = at(1.6, 1.9, 0.35); if (!p) continue; prop(p[0], p[1] - 0.35, 'desk', 1, randCol('desk'), 0, 0); prop(p[0], p[1] + 0.55, 'chair', 1, 4); }
+      return T;
+    },
+    closet(col = 0x6d4c41, curtain) { const p = at(2.1, 2.1, 0.3); if (p) closet(p[0], p[1], faceIn(p[0], p[1]), mat(col), curtain == null ? pick(CLOTH_COLS) : curtain); return T; },
+    fort(n = 1) { for (let k = 0; k < n; k++) { const p = at(2.1, 2.1, 0.3); if (p) boxFort(p[0], p[1], faceIn(p[0], p[1])); } return T; },
+    tent() { const p = at(3.4, 3.4, 0.3); if (p) tent(p[0], p[1], pick([0xff7043, 0x42a5f5, 0x66bb6a, 0xab47bc])); return T; },
+    bench(n = 1) { for (let k = 0; k < n; k++) { const al = RND() < 0.5, p = at(al ? 2.4 : 0.6, al ? 0.6 : 2.4, 0.4); if (p) bench(p[0], p[1], al); } return T; },
+    shelf(n = 1) { for (let k = 0; k < n; k++) { const al = RND() < 0.5, p = at(al ? 3.4 : 0.8, al ? 0.8 : 3.4, 0.6); if (p) shelf(p[0], p[1], al ? 3.4 : 0.8, al ? 0.8 : 3.4, 1.8, mat(0xfafafa)); } return T; },
+    car() { const al = RND() < 0.5, p = at(al ? 4.4 : 2.1, al ? 2.1 : 4.4, 0.4); if (p) vehicle(p[0], p[1], al, pick([0xe53935, 0x1e88e5, 0xfdd835, 0xeceff1]), false); return T; },
+    bush(n = 1) { for (let k = 0; k < n; k++) { const p = at(3, 3, 0.4); if (p) bigBush(p[0], p[1]); } return T; },
+    tree(n = 1) { for (let k = 0; k < n; k++) { const p = at(1.4, 1.4, 1.2); if (p) tree(p[0], p[1]); } return T; },
+  };
+  return T;
+}
+// a straight wall with doorways — gaps = [[centre, width], …] measured along the wall. glass = see-through
+function wallG(x1, z1, x2, z2, h, m, gaps = [], glass = false) {
+  const alongX = z1 === z2, t = glass ? 0.14 : 0.45, c = alongX ? z1 : x1;
+  const a0 = alongX ? Math.min(x1, x2) : Math.min(z1, z2), a1 = alongX ? Math.max(x1, x2) : Math.max(z1, z2);
+  const XZ = (a, b, la, lb) => (alongX ? [a, b, la, lb] : [b, a, lb, la]);
+  const frameM = mat(0x90a4ae, { roughness: 0.4 }), lintM = glass ? frameM : mat(new THREE.Color(m.color).multiplyScalar(0.84).getHex());
+  const seg = (s, e) => {
+    if (e - s < 0.15) return;
+    const [x, z, w, d] = XZ((s + e) / 2, c, e - s + (glass ? 0 : t), t);
+    if (!glass) { addBox(x, z, w, d, h, m); return; }
+    addCollider(x, z, w, d, h);
+    deco(x, z, w, d, h, glassMat()).castShadow = false;
+    deco(x, z, w + 0.02, d + 0.06, 0.18, frameM); deco(x, z, w + 0.02, d + 0.06, 0.14, frameM, h - 0.14);
+  };
+  let a = a0;
+  for (const [p, w] of gaps.map((g) => g).sort((u, v) => u[0] - v[0])) {
+    seg(a, p - w / 2); a = p + w / 2;
+    const [x, z, gw, gd] = XZ(p, c, w, 2.6);
+    reserve(x, z, gw, gd); doorsAt.push([x, z]);
+    if (h > 2.7) { const [lx, lz, lw, ld] = XZ(p, c, w + 0.1, t); deco(lx, lz, lw, ld, h - 2.45, lintM, 2.45, !glass); }
+  }
+  seg(a, a1);
+}
+const nearDoor = (x, z, r = 2) => doorsAt.some((d) => Math.hypot(d[0] - x, d[1] - z) < r);
+// name board (two-sided)
+function signAt(x, z, text, bg, alongX, y = 2.85, len = 2.3) {
+  const s = addMesh(geoBox, signMat(text, bg), x, y, z); s.scale.set(alongX ? len : 0.06, 0.5, alongX ? 0.06 : len); s.castShadow = false;
+}
+// a coloured floor rectangle (col can be a colour or a material)
+function floorR(x1, z1, x2, z2, col, y = 0.03) {
+  const f = addMesh(new THREE.PlaneGeometry(Math.abs(x2 - x1), Math.abs(z2 - z1)), typeof col === 'number' ? mat(col, { roughness: 0.8 }) : col, (x1 + x2) / 2, y, (z1 + z2) / 2);
+  f.rotation.x = -Math.PI / 2; f.castShadow = false; return f;
+}
+const texMat = (k, make, opts = {}) => texOnce('m:' + k, () => new THREE.MeshStandardMaterial({ map: make(), roughness: 0.85, ...opts }));
+// framed painting on a wall (alongX = the wall runs along x)
+const ART = [['#f4e1c1', '#c0392b', '#2c3e50'], ['#1a237e', '#ffca28', '#e3f2fd'], ['#87ceeb', '#2e7d32', '#fff59d'], ['#4e342e', '#ffab91', '#ffe0b2'], ['#212121', '#e91e63', '#00bcd4'], ['#f5f5dc', '#6a1b9a', '#ff7043']];
+const artMat = (k) => texMat('art' + k, () => canvasTex(128, 96, (x, w, h) => {
+  const P = ART[k]; x.fillStyle = P[0]; x.fillRect(0, 0, w, h);
+  if (k === 2 || k === 3) { // a landscape
+    x.fillStyle = P[1]; x.beginPath(); x.moveTo(0, h); x.lineTo(w * 0.3, h * 0.4); x.lineTo(w * 0.55, h * 0.75); x.lineTo(w * 0.8, h * 0.3); x.lineTo(w, h); x.fill();
+    x.fillStyle = P[2]; x.beginPath(); x.arc(w * 0.78, h * 0.2, 10, 0, 7); x.fill();
+  } else for (let i = 0; i < 8; i++) { // modern art
+    x.fillStyle = P[1 + (i % 2)];
+    if (i % 3 === 0) { x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 8 + Math.random() * 20, 0, 7); x.fill(); }
+    else x.fillRect(Math.random() * w, Math.random() * h, 10 + Math.random() * 40, 8 + Math.random() * 28);
+  }
+}), { roughness: 0.6 });
+function painting(x, z, alongX, y = 1.75, w = 2.2) {
+  deco(x, z, alongX ? w + 0.26 : 0.08, alongX ? 0.08 : w + 0.26, 1.66, mat(0xc49a2c, { roughness: 0.4, metalness: 0.3 }), y - 0.83);
+  deco(x, z, alongX ? w : 0.12, alongX ? 0.12 : w, 1.4, artMat((RND() * ART.length) | 0), y - 0.7);
+}
+// pool: a low rim (step over it) and blue water
+function pool(x, z, w, d) {
+  const rim = mat(0xeceff1), t = 0.5, h = 0.3;
+  addBox(x, z - d / 2 - t / 2, w + 2 * t, t, h, rim); addBox(x, z + d / 2 + t / 2, w + 2 * t, t, h, rim);
+  addBox(x - w / 2 - t / 2, z, t, d, h, rim); addBox(x + w / 2 + t / 2, z, t, d, h, rim);
+  floorR(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0x1e88e5, 0.035);
+  const wt = addMesh(new THREE.PlaneGeometry(w, d), mat(0x4fc3f7, { transparent: true, opacity: 0.55, roughness: 0.1 }), x, 0.27, z);
+  wt.rotation.x = -Math.PI / 2; wt.castShadow = false;
+  reserve(x, z, w + 1.2, d + 1.2);
+}
+function umbrella(x, z, col) {
+  addBox(x, z, 0.12, 0.12, 2.4, mat(0xeeeeee));
+  addMesh(cgeo('umb', () => new THREE.ConeGeometry(1.7, 0.6, 8)), mat(col, { roughness: 0.9 }), x, 2.6, z);
+  reserve(x, z, 1, 1);
+}
+// one room: its own floor colour + furniture
+function fillRoom(x1, z1, x2, z2, floorCol, fill, inset = 0.75) {
+  const ax = Math.min(x1, x2), bx = Math.max(x1, x2), az = Math.min(z1, z2), bz = Math.max(z1, z2);
+  floorR(ax + 0.2, az + 0.2, bx - 0.2, bz - 0.2, floorCol, 0.035);
+  fill(furnish(ax + inset, az + inset, bx - inset, bz - inset));
+}
+
+/* 🏠 BIG HOUSE — one long hallway with rooms on both sides, a garden with a pool, trees and a shed */
+function buildHouse() {
+  doorsAt.length = 0;
+  floorPlane(grassTex); boundary(1.4, mat(0xfafafa));
+  const H = 3.3, X = 18, Z = 13, wm = mat(0xf5e6d3), out = mat(0xd9a066);
+  floorR(-X, -Z, X, Z, texMat('houseWood', () => noiseTex('#c8a27a', ['rgba(90,60,30,.18)', 'rgba(255,255,255,.08)'], 8, true)), 0.02);
+  // outside walls: hallway doors east & west, back door to the pool, big garage door
+  wallG(-X, -Z, X, -Z, H, out, [[-4.5, 2.4]]);
+  wallG(-X, Z, X, Z, H, out, [[-12, 4.4]]);
+  wallG(-X, -Z, -X, Z, H, out, [[0, 3]]);
+  wallG(X, -Z, X, Z, H, out, [[0, 3]]);
+  // the hallway (z -4.5 … 4.5) and the rooms
+  const N = [[-18, -9, 'KITCHEN', 0xeceff1, '#e65100', (T) => T.group('fridge', 3).put('cabinet', 3).dining().put('bin').closet(0xffffff, 0xffb74d)],
+    [-9, 0, 'DINING', 0xd7ccc8, '#6d4c41', (T) => T.dining().put('cabinet', 2).put('lamp').put('pot', 2).put('vase')],
+    [0, 9, 'BATHROOM', 0xb2ebf2, '#00838f', (T) => T.closet(0xffffff, 0x4dd0e1).closet(0xffffff, 0x80deea).put('cabinet').put('bin').put('pot')],
+    [9, 18, 'BEDROOM', 0x9fa8da, '#3949ab', (T) => T.put('bed', 2).closet().put('tv').put('lamp', 2).put('sofa')]];
+  const S = [[-18, -6, 'GARAGE', 0x9e9e9e, '#455a64', (T) => T.car().group(pick(['box', 'barrel', 'crate']), 5).put('cone', 3).fort(2)],
+    [-6, 6, 'KIDS ROOM', 0xf8bbd0, '#d81b60', (T) => T.put('bed').tent().group('box', 4).fort().put('lamp')],
+    [6, 18, 'GUEST ROOM', 0xc5e1a5, '#558b2f', (T) => T.put('bed').closet().desks(1).put('tv').put('sofa').put('pot')]];
+  wallG(-X, -4.5, X, -4.5, H, wm, N.map((r) => [(r[0] + r[1]) / 2, 2.2]));
+  wallG(-X, 4.5, X, 4.5, H, wm, S.map((r) => [(r[0] + r[1]) / 2, 2.2]));
+  wallG(-9, -Z, -9, -4.5, H, wm, [[-8.75, 2]]); wallG(0, -Z, 0, -4.5, H, wm); wallG(9, -Z, 9, -4.5, H, wm);
+  wallG(-6, 4.5, -6, Z, H, wm); wallG(6, 4.5, 6, Z, H, wm);
+  for (const r of N) { signAt((r[0] + r[1]) / 2, -4.22, r[2], r[4], true); fillRoom(r[0], -Z, r[1], -4.5, r[3], r[5]); }
+  for (const r of S) { signAt((r[0] + r[1]) / 2, 4.22, r[2], r[4], true); fillRoom(r[0], 4.5, r[1], Z, r[3], r[5]); }
+  floorR(-15, -1.6, 15, 1.6, 0x8e2430, 0.04); // hallway rug
+  furnish(-17.2, -3.8, 17.2, 3.8).put('sofa', 2).put('pot', 3).put('lamp', 2).put('vase', 2).put('cabinet');
+  reserve(0, 0, 2 * X + 2, 2 * Z + 2);
+  // GARDEN: pool + loungers behind the house, driveway, shed, trees, bushes
+  floorR(-6, -30.5, 18, -14, 0xd7ccc8, 0.02);
+  pool(6, -22.5, 16, 6);
+  for (const x of [-1, 4, 9, 14]) bench(x, -28.6, true);
+  for (const x of [1.5, 11.5]) umbrella(x, -29.5, pick([0xff7043, 0x42a5f5, 0xfdd835]));
+  reserve(6, -28.8, 20, 2);
+  floorR(-14.5, Z, -9.5, 31, 0x9e9e9e, 0.02); vehicle(-12, 21, false, pick([0xe53935, 0x1e88e5, 0x212121]), false); reserve(-12, 21, 3, 6);
+  room(-25, -22, 5.5, 5.5, 2.6, mat(0x8d6e63), 3, 1.1, 0xa1887f); reserve(-25, -22, 7, 7); // garden shed
+  boxFort(-25.6, -23, 3); prop(-26.6, -20.4, 'barrel', 1, 2); prop(-25.4, -20.4, 'box', 1, 0);
+  const G = furnish(-HALF + 1.5, -HALF + 1.5, HALF - 1.5, HALF - 1.5);
+  G.tree(12).bush(8).put('pot', 6).put('chair', 4).put('bin', 2).put('barrel', 2).dining(null, true).tent();
+  propCluster(['pot'], HALF - 3); propCluster(['pot', 'cone'], HALF - 3);
+}
+
+/* 🏢 OFFICE — a big open floor: rows of low cubicles, glass meeting rooms, boss room, pantry, restroom */
+function buildOffice() {
+  doorsAt.length = 0;
+  floorPlane(texOnce('carpet', () => noiseTex('#5c6b7a', ['rgba(0,0,0,.18)', 'rgba(255,255,255,.06)'], 14, false)));
+  boundary(3.7, mat(0xeceff1));
+  const H = 3.3, wm = mat(0xeceff1), win = mat(0x90caf9, { roughness: 0.15, emissive: 0x1e3a5f, emissiveIntensity: 0.25 });
+  for (const s of [-1, 1]) { deco(0, s * (HALF - 0.53), MAPSZ - 2, 0.04, 1.5, win, 1.1); deco(s * (HALF - 0.53), 0, 0.04, MAPSZ - 2, 1.5, win, 1.1); } // windows
+  // reception in the middle (hide under the counter)
+  table(0, -7.6, 6, 1.3, mat(0xfafafa), 0x1565c0); reserve(0, -7.6, 7, 2.4);
+  addBox(0, -10.2, 8, 0.3, 3, mat(0x1565c0)); reserve(0, -10.2, 9, 1.2); signAt(0, -10.0, 'HIDE & SEEK Inc.', '#0d47a1', true, 2.1, 6);
+  for (const x of [-4.5, 4.5]) { prop(x, 7, 'sofa', 1, 1, 0, 0); reserve(x, 7, 2.4, 1.4); }
+  for (const p of [[-6.5, -6.5], [6.5, -6.5], [-7.2, 5], [7.2, 5]]) { prop(p[0], p[1], 'pot', 1, 2); reserve(p[0], p[1], 1, 1); }
+  // CUBICLE FARM (west): back-to-back blocks of 6 desks with low walls
+  const C = 2.8, PH = 1.45, pm = mat(0x78909c), cubeFloor = mat(0x546e7a);
+  for (const bx of [-23.8, -13.6]) for (const bz of [-19.5, -6.5, 6.5, 19.5]) {
+    floorR(bx - 4.4, bz - 3, bx + 4.4, bz + 3, cubeFloor, 0.025);
+    addBox(bx, bz, 3 * C, 0.1, PH, pm);
+    for (const i of [-1.5, -0.5, 0.5, 1.5]) addBox(bx + i * C, bz, 0.1, 2 * C, PH, pm);
+    const dc = randCol('desk');
+    for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) {
+      const cx = bx + i * C, r = RND();
+      prop(cx, bz + s * 0.5, 'desk', 1, dc, 0, 0);
+      if (r < 0.55) prop(cx + R(-0.3, 0.3), bz + s * 1.45, 'chair', 1, 4);
+      else if (r < 0.75) prop(cx - 1.0, bz + s * 0.45, 'box', 1, 0);
+      else prop(cx + 1.0, bz + s * 0.45, 'bin', 1, 0);
+    }
+    reserve(bx, bz, 3 * C + 1.4, 2 * C + 1.4);
+  }
+  furnish(-29, -29, -9.5, 29).put('pot', 3).group('cabinet', 3).fort();
+  // GLASS ROOMS (east): look inside before you go in!
+  const bands = [[-29.5, -19, 'BOSS ROOM', false, 0xbcaaa4, '#6d4c41', (T) => T.desks(1).put('sofa').group('cabinet', 3).put('pot', 2).closet(0x5d4037).put('statue')],
+    [-19, -9, 'MEETING A', true, 0xb0bec5, '#5e35b1', (T) => T.dining(0x37474f).put('tv').put('pot').put('lamp')],
+    [-9, 1, 'MEETING B', true, 0xb0bec5, '#1e88e5', (T) => T.dining(0x1565c0).put('tv').put('chair', 2).put('pot')],
+    [1, 11, 'MEETING C', true, 0xb0bec5, '#00897b', (T) => T.dining(0x2e7d32).put('sofa').put('pot', 2)],
+    [11, 20.5, 'STORAGE', false, 0xa1887f, '#795548', (T) => T.group('box', 6).group('cabinet', 4).fort(2)],
+    [20.5, 29.5, 'SERVER', false, 0x37474f, '#263238', (T) => T.group('cabinet', 6).group('cabinet', 5).fort().put('bin')]];
+  bands.forEach(([z1, z2, name, glass, fc, bg, fill], k) => {
+    const mid = (z1 + z2) / 2;
+    wallG(17, z1, 17, z2, H, wm, [[mid, 2.4]], glass);
+    if (k < bands.length - 1) wallG(17, z2, 29.5, z2, H, wm, [], glass && bands[k + 1][3]);
+    signAt(16.7, mid, name, bg, false);
+    fillRoom(17, z1, 29.5, z2, fc, fill);
+  });
+  // PANTRY (north) and RESTROOM (south)
+  wallG(3, -19, 17, -19, H, wm, [[10, 3]]); wallG(3, -29.5, 3, -19, H, wm); signAt(10, -18.72, 'PANTRY', '#ef6c00', true);
+  fillRoom(3, -29.5, 17, -19, 0xfff8e1, (T) => T.put('fridge', 2).dining().put('bin', 2).put('cabinet', 2).put('chair', 2));
+  wallG(3, 19.5, 17, 19.5, H, wm, [[10, 2.4]]); wallG(3, 19.5, 3, 29.5, H, wm); signAt(10, 19.22, 'RESTROOM', '#00838f', true);
+  fillRoom(3, 19.5, 17, 29.5, 0xb2ebf2, (T) => T.closet(0xffffff, 0x4dd0e1).closet(0xffffff, 0x4dd0e1).closet(0xffffff, 0x4dd0e1).put('bin', 2));
+  // lounge / printers between
+  furnish(-8.5, -18, 16, 18.5).put('sofa', 2).put('pot', 3).group('box', 4).group('cabinet', 3).fort().put('lamp').put('tv');
+}
+
+/* 🏨 GRAND HOTEL — numbered rooms around an open courtyard with a pool, palm trees, a bar and a 2-floor suite */
+function buildHotel() {
+  doorsAt.length = 0;
+  floorPlane(texOnce('hotelYard', () => tileTex('#e8dcc8', '#d8c8ae', 4, 18)));
+  boundary(3.7, mat(0xfff3e0));
+  const H = 3.3, wm = mat(0xfff3e0), out = mat(0xc98d6b), Wr = (2 * HALF - 1) / 7, x0 = -HALF + 0.5;
+  const guest = (T) => { T.put('bed', 1 + (RND() < 0.5)).put('tv').put('lamp'); if (RND() < 0.6) T.closet(); else T.fort(); if (RND() < 0.5) T.put('sofa'); T.put(pick(['vase', 'pot', 'bin'])); };
+  const special = {
+    GYM: [0xc8e6c9, '#2e7d32', (T) => T.bench(3).put('tv').group('barrel', 3).put('bin', 2)],
+    SPA: [0xb2dfdb, '#00897b', (T) => T.closet(0xffffff, 0x80cbc4).closet(0xffffff, 0x80cbc4).put('pot', 3).put('vase', 2)],
+    STORE: [0xa1887f, '#5d4037', (T) => T.group('crate', 5).group('box', 4).fort(2)],
+    LAUNDRY: [0xe1f5fe, '#0277bd', (T) => T.group('cabinet', 4).group('box', 4).put('bin', 2).closet(0xffffff, 0x90caf9)],
+  };
+  const ROOMCOL = [0x9fa8da, 0xce93d8, 0xffccbc, 0xb3e5fc, 0xfff59d], SIGNBG = ['#3949ab', '#8e24aa', '#d84315', '#0277bd', '#c49000'];
+  for (const [s, names] of [[-1, ['GYM', '101', '102', '103', '104', '105', 'SPA']], [1, ['STORE', '201', '202', '203', '204', '205', 'LAUNDRY']]]) {
+    const zf = s * 25, zb = s * (HALF - 0.5);
+    wallG(-HALF + 0.5, zf, HALF - 0.5, zf, H, out, names.map((_, i) => [x0 + Wr * (i + 0.5), 2.2]));
+    for (let i = 1; i < 7; i++) wallG(x0 + Wr * i, zf, x0 + Wr * i, zb, H, wm);
+    names.forEach((nm, i) => {
+      const xa = x0 + Wr * i, xb = xa + Wr, sp = special[nm], k = i % 5;
+      signAt((xa + xb) / 2, zf - s * 0.28, nm, sp ? sp[1] : SIGNBG[k], true);
+      fillRoom(xa, zf, xb, zb, sp ? sp[0] : ROOMCOL[k], sp ? sp[2] : guest);
+    });
+  }
+  // LOBBY (west, behind glass) and RESTAURANT + KITCHEN (east)
+  wallG(-24, -25, -24, 25, H, wm, [[-10, 3], [10, 3]], true); signAt(-23.7, -10, 'LOBBY', '#8e2430', false); signAt(-23.7, 10, 'LOBBY', '#8e2430', false);
+  floorR(-HALF + 0.5, -25, -24, 25, texMat('hotelCarpet', () => noiseTex('#8e2430', ['rgba(0,0,0,.15)', 'rgba(255,200,120,.08)'], 8, false)), 0.03);
+  table(-31, 0, 1.3, 6, mat(0x6d4c41), 0xc49000); reserve(-31, 0, 2.4, 7);
+  furnish(-HALF + 1.3, -24.3, -24.8, 24.3).put('sofa', 4).put('statue', 2).put('pot', 4).put('lamp', 3).group('box', 4).closet(0x6d4c41, 0x8e2430);
+  wallG(24, -25, 24, 25, H, wm, [[-12, 2.6], [14, 2.6]]); wallG(24, 5, HALF - 0.5, 5, H, wm, [[30, 2.2]]);
+  signAt(23.7, -12, 'RESTAURANT', '#e65100', false); signAt(23.7, 14, 'KITCHEN', '#c62828', false);
+  fillRoom(24, -25, HALF - 0.5, 5, 0xffe0b2, (T) => T.dining().dining().dining().dining().put('pot', 3).put('vase', 2));
+  fillRoom(24, 5, HALF - 0.5, 25, 0xeceff1, (T) => T.group('fridge', 4).put('cabinet', 4).put('bin', 2).closet(0xffffff, 0xffffff).fort());
+  // COURTYARD: fountain, pool with loungers & umbrellas, palms, bar, a 2-floor suite
+  plaza(0x90caf9, 4.5);
+  for (const [a, b, c, d] of [[-23.5, -24.5, -5, -5.5], [5, -24.5, 23.5, -5.5], [-23.5, 5.5, -11, 24.5], [11, 5.5, 23.5, 24.5]]) floorR(a, b, c, d, 0x7cb342, 0.025);
+  pool(0, 15, 18, 7);
+  for (const x of [-8, -3, 2, 7]) bench(x, 21.8, true);
+  for (const x of [-5.5, 4.5]) umbrella(x, 22.8, pick([0xff7043, 0x42a5f5, 0xfdd835, 0xec407a]));
+  reserve(0, 22, 20, 2.4);
+  upstairs(12, 10, mat(0xfff8e1), 0x8d6e63, 'SUITE', '#8d6e63', 0, 0xd7ccc8, { x: -13, z: -15, door: 1 });
+  table(13, -17, 6, 1.3, mat(0x5d4037), 0xc62828); signAt(13, -18.5, 'POOL BAR', '#c62828', true, 2.6, 3);
+  for (const x of [10.8, 12.3, 13.7, 15.2]) prop(x, -15.6, 'chair', 1, 0);
+  for (const x of [11.2, 12.2, 13.8, 14.8]) prop(x, -19.6, 'fridge', 1, 0, 0, 0);
+  reserve(13, -17.4, 7.5, 5.5);
+  for (const p of [[-21.5, -22.5], [21.5, -22.5], [-21.5, 22.5], [21.5, 22.5], [-21.5, 2], [21.5, -2], [0, -22.5]]) { tree(p[0], p[1]); reserve(p[0], p[1], 1.4, 1.4); }
+  furnish(-23.4, -24.4, 23.4, 24.4).bush(5).put('pot', 5).put('bin', 2).dining(null).tent();
+}
+
+/* 🏛 MUSEUM — a round pillared hall in the middle, 4 long galleries (red carpet, paintings, statues) and 8 side rooms */
+function buildMuseum() {
+  doorsAt.length = 0;
+  floorPlane(texOnce('marble', () => tileTex('#efebe9', '#d7ccc8', 4, 14)));
+  const H = 4.6, E = HALF - 0.5, wm = mat(0xf5f0e6), gold = mat(0xd4af37, { roughness: 0.35, metalness: 0.4 });
+  boundary(H + 0.4, wm);
+  // the ROTUNDA: mosaic floor, 8 pillars and a golden ring
+  const mo = addMesh(new THREE.CircleGeometry(7.6, 48), mat(0xd7b98e), 0, 0.025, 0); mo.rotation.x = -Math.PI / 2; mo.castShadow = false;
+  const mi = addMesh(new THREE.RingGeometry(3.6, 4.4, 48), mat(0x8e2430), 0, 0.03, 0); mi.rotation.x = -Math.PI / 2; mi.castShadow = false;
+  for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; pillar(Math.cos(a) * 6.3, Math.sin(a) * 6.3, 0.45, H, mat(0xfafafa)); }
+  const ring = addMesh(new THREE.TorusGeometry(6.3, 0.35, 8, 48), gold, 0, H, 0); ring.rotation.x = -Math.PI / 2;
+  // walls that make the cross-shaped galleries + 8 side rooms (2 in each corner)
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    wallG(sx * 7, sz * 7, sx * 7, sz * E, H, wm, [[sz * 22, 2.6]]);
+    wallG(sx * 7, sz * 7, sx * E, sz * 7, H, wm, [[sx * 15, 2.6], [sx * 30, 2.6]]);
+    wallG(sx * 22.5, sz * 7, sx * 22.5, sz * E, H, wm, [[sz * 28, 2.4]]);
+  }
+  const ROOMS = [
+    ['EGYPT', 0xe6c98f, '#c49000', (T) => T.group('statue', 4).fort(2).group('vase', 4).put('pot', 2)],
+    ['PAINTINGS', 0xf3e5f5, '#8e24aa', (T) => T.bench(3).put('statue', 2).put('lamp', 2).closet(0x212121, 0x6a1b9a)],
+    ['VASES', 0xe3f2fd, '#1565c0', (T) => T.group('vase', 6).group('vase', 5).bench().fort()],
+    ['STATUES', 0xe0e0e0, '#6d4c41', (T) => T.group('statue', 6).group('statue', 4).bench(2).closet(0xfafafa, 0x8e2430)],
+    ['GIFT SHOP', 0xfce4ec, '#d81b60', (T) => T.shelf(3).put('vase', 3).group('box', 4).dining(null, false)],
+    ['CAFE', 0xfff3e0, '#e65100', (T) => T.dining().dining().dining().put('fridge').put('pot', 2)],
+    ['STORAGE', 0xa1887f, '#5d4037', (T) => T.group('crate', 6).group('box', 5).fort(2).put('statue')],
+    ['GOLD ROOM', 0xfff8e1, '#c49000', (T) => T.group('statue', 4).group('vase', 5).bench().closet(0x5d4037, 0xc49000)],
+  ];
+  for (let k = ROOMS.length - 1; k > 0; k--) { const r = (RND() * (k + 1)) | 0; [ROOMS[k], ROOMS[r]] = [ROOMS[r], ROOMS[k]]; }
+  let ri = 0;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    for (const [xa, xb] of [[7, 22.5], [22.5, E]]) {
+      const [name, fc, bg, fill] = ROOMS[ri++], inner = xa === 7;
+      if (inner) { signAt(sx * 6.72, sz * 22, name, bg, false, 3.1); signAt(sx * 15, sz * 6.72, name, bg, true, 3.1); }
+      else signAt(sx * 30, sz * 6.72, name, bg, true, 3.1);
+      fillRoom(sx * xa, sz * 7, sx * xb, sz * E, fc, (T) => { fill(T); T.fort().put('statue', 2).put('pot'); });
+      if (name === 'PAINTINGS' || name === 'GOLD ROOM') for (let u = 10; u < E - 1; u += 4.5) for (const xw of [xa + 0.3, xb - 0.3]) {
+        const x = sx * xw, z = sz * u;
+        if (!nearDoor(x, z, 2.2)) painting(x, z, false);
+      }
+    }
+  }
+  // the 4 GALLERIES: red carpet, paintings on both walls, statues, benches, a giant statue at the end
+  for (const [ax, s] of [[0, -1], [0, 1], [1, -1], [1, 1]]) {
+    const P = (u, v) => (ax ? [s * u, v] : [v, s * u]); // u = along the gallery, v = across
+    const [c1x, c1z] = P(7.6, -1.6), [c2x, c2z] = P(E - 0.6, 1.6);
+    floorR(c1x, c1z, c2x, c2z, 0x8e2430, 0.03);
+    for (let u = 9.5; u < E - 1; u += 4) for (const v of [-6.72, 6.72]) { const [x, z] = P(u, v); if (!nearDoor(x, z, 2.2)) painting(x, z, !!ax); }
+    for (const u of [11, 19, 27, 34]) for (const v of [-4.6, 4.6]) { const [x, z] = P(u + (v > 0 ? 2 : 0), v); prop(x, z, 'statue', 1, (RND() * 3) | 0); reserve(x, z, 1.4, 1.4); }
+    for (const u of [15, 30]) { const [x, z] = P(u, 0); bench(x, z, !!ax); reserve(x, z, 2.8, 2.8); }
+    { const [x, z] = P(E - 1.6, 0); prop(x, z, 'statue', 1.4, 1); reserve(x, z, 2, 2); }
+    const [f1x, f1z] = P(8, -6.3), [f2x, f2z] = P(E - 1, 6.3);
+    furnish(f1x, f1z, f2x, f2z).put('vase', 3).put('pot', 2).put('statue', 2).closet(0xfafafa, 0x8e2430);
+  }
 }
 
 const LOCS = [
@@ -1252,6 +2082,10 @@ const LOCS = [
   { name: 'School', icon: '🏫', size: 90, sky: 0x9fd3ff, build: buildSchool },
   { name: 'Green Village', icon: '🏡', size: 90, sky: 0xa8dcff, build: buildVillage },
   { name: 'Cargo Port', icon: '🚢', size: 90, sky: 0xb7cde3, build: buildPort },
+  { name: 'Big House', icon: '🏠', size: 64, sky: 0xbfe3ff, build: buildHouse },
+  { name: 'Office', icon: '🏢', size: 60, sky: 0xdde4ea, build: buildOffice },
+  { name: 'Grand Hotel', icon: '🏨', size: 72, sky: 0xbfe6f5, build: buildHotel },
+  { name: 'Museum', icon: '🏛', size: 76, sky: 0xe9e4dc, build: buildMuseum },
 ];
 const locLabel = (i) => { const L = LOCS[i] || LOCS[0]; return L.icon + ' ' + L.name; };
 // 10 games: every place once (shuffled), then every place again — never the same place twice in a row
@@ -1276,7 +2110,7 @@ function buildMap(seed, loc = 0) {
   }
   mapGroup = new THREE.Group();
   scene.add(mapGroup);
-  colliders.length = 0; camBlockers.length = 0; bushes.length = 0; hideSpots.length = 0; hideZones.length = 0; bigSpots.length = 0; stairs.length = 0;
+  colliders.length = 0; camBlockers.length = 0; bushes.length = 0; hideSpots.length = 0; hideZones.length = 0; bigSpots.length = 0; stairs.length = 0; props.length = 0;
   occ = []; RND = mulberry32(seed);
   const L = LOCS[loc];
   MAPSZ = L.size; HALF = MAPSZ / 2;
@@ -1729,11 +2563,19 @@ function updateAvatars(dt) {
     animateRig(a.R, a.spd, airborne, c, dt);
     a.tagN.position.y = a.tagS.position.y = 2.2 - 0.62 * c;
     const seeker = p.role === 'seeker';
+    const dg = seeker ? '' : (p.id === G.myId ? me.dg : p.dg) || '';
+    if (a.dgKey !== dg) {
+      if (a.dgModel) { a.group.remove(a.dgModel); a.dgModel = null; }
+      if (dg) { a.dgModel = propModel(dg); a.group.add(a.dgModel); }
+      a.dgKey = dg;
+    }
+    a.R.group.visible = !dg;
     a.hat.visible = a.ring.visible = seeker;
     a.tagN.visible = !seeker; a.tagS.visible = seeker;
+    if (dg) { a.tagN.position.y = 2.2; if (p.id !== G.myId && myRole === 'seeker') a.tagN.visible = false; }
     // everyone's name is shown — except a hider tucked into a hiding place doesn't give the spot away to seekers
     if (!seeker && p.id !== G.myId && myRole === 'seeker' && G.phase === 'seek' &&
-        hiddenHow({ x: gp.x, y: gp.y, z: gp.z, crouch: !!crouching })) a.tagN.visible = false;
+        hiddenHow({ x: gp.x, y: gp.y, z: gp.z, crouch: !!crouching, dg })) a.tagN.visible = false;
   }
   for (const [id, a] of avatars) if (!G.players.has(id)) { scene.remove(a.group); avatars.delete(id); }
 }
@@ -1763,7 +2605,9 @@ function updateMe(dt) {
   // crouch ("half seat"): C to toggle, or hold Ctrl; on phones the 🧎 button
   let jumpKey = !frozen && (keys.Space || touchJump);
   if (jumpKey && crouchOn) { crouchOn = false; jumpKey = false; } // jump while crouched = stand up
-  const wantCrouch = crouchOn || keys.ControlLeft || keys.ControlRight;
+  if (my.role !== 'hider') me.dg = '';
+  if (me.dg) crouchOn = false;
+  const wantCrouch = !me.dg && (crouchOn || keys.ControlLeft || keys.ControlRight);
   if (wantCrouch) me.crouch = true;
   else if (me.crouch) {
     if (canStand(me)) me.crouch = false;
@@ -1778,11 +2622,11 @@ function updateMe(dt) {
   if (touchJump && !me.onGround) touchJump = false; // one tap = one jump
   if (len > 0.1) me.ry = Math.atan2(wx, wz);
   me.mv = len > 0.1 ? 1 : 0;
-  my.x = me.x; my.y = me.y; my.z = me.z; my.ry = me.ry; my.mv = me.mv; my.cr = me.crouch ? 1 : 0;
+  my.x = me.x; my.y = me.y; my.z = me.z; my.ry = me.ry; my.mv = me.mv; my.cr = me.crouch ? 1 : 0; my.dg = me.dg;
 }
 function teleport(s) {
   if (!s) return;
-  me.x = s[0]; me.z = s[1]; me.y = 0; me.vy = 0; me.stamina = 1; me.onGround = true; me.crouch = false; crouchOn = false; stuckHintT = 0;
+  me.x = s[0]; me.z = s[1]; me.y = 0; me.vy = 0; me.stamina = 1; me.onGround = true; me.crouch = false; crouchOn = false; stuckHintT = 0; me.dg = '';
   cam.yaw = Math.atan2(s[0], s[1]); // face the center
   const my = myPlayer();
   if (my) { my.x = me.x; my.y = 0; my.z = me.z; }
@@ -1818,6 +2662,7 @@ function canSee(a, b) {
   const dx = b.x - a.x, dy = (b.y + (b.cr ? 0.6 : 1.2)) - (a.y + 1.5), dz = b.z - a.z;
   const dist = Math.hypot(dx, dy, dz);
   if (dist < 0.01) return true;
+  if (b.dg && (!b.mv || dist > 5)) return false; // a still object doesn't look like a player
   if (dist > 4) for (const [bx, bz, br] of bushes) if (Math.hypot(b.x - bx, b.z - bz) < br * 0.8 && b.y < 0.5) return false;
   if (dist > 2.5) for (const z of hideZones) if (inZone(b, z) && !inZone(a, z)) return false;
   _o.set(a.x, a.y + 1.5, a.z); _d.set(dx / dist, dy / dist, dz / dist);
@@ -1863,12 +2708,15 @@ function updateBots(dt) {
       if (ph === 'hide') {
         if (!b.tgt) {
           const far = hideSpots.filter((s) => Math.hypot(s[0], s[1]) > 12);
-          if (far.length && Math.random() < 0.8) { const k = far[(Math.random() * far.length) | 0]; b.tgt = [k[0], k[1]]; }
+          const objs = props.filter((q) => q.y === 0 && Math.hypot(q.x, q.z) > 12);
+          if (objs.length && Math.random() < 0.5) { const q = objs[(Math.random() * objs.length) | 0]; b.tgt = [q.x + 1.1, q.z]; b.dgWant = q.code; }
+          else if (far.length && Math.random() < 0.8) { const k = far[(Math.random() * far.length) | 0]; b.tgt = [k[0], k[1]]; }
           else b.tgt = randomFreeSpot(14);
         }
         const dl = Math.hypot(b.tgt[0] - b.x, b.tgt[1] - b.z);
         if (dl > 0.6) { tx = b.tgt[0]; tz = b.tgt[1]; }
-        b.crouch = dl < 3.5;
+        else if (b.dgWant) b.dg = b.dgWant;
+        b.crouch = !b.dgWant && dl < 3.5;
       } else {
         let sd = 1e9, s = null;
         for (const o of all) if (o.role === 'seeker') { const d = Math.hypot(o.x - b.x, o.z - b.z); if (d < sd) { sd = d; s = o; } }
@@ -1884,7 +2732,8 @@ function updateBots(dt) {
         }
       }
     }
-    if (b.role === 'seeker' || !active) b.crouch = false;
+    if (b.role === 'seeker' || !active || b.dg) b.crouch = false;
+    if (b.role !== 'hider') b.dg = b.dgWant = '';
     b.cr = b.crouch ? 1 : 0;
     let wx = 0, wz = 0;
     if (tx !== null) {
@@ -1975,6 +2824,7 @@ function hostOnData(conn, d) {
     if (p) {
       p.x = clamp(+d.x || 0, -HALF, HALF); p.y = clamp(+d.y || 0, 0, 20); p.z = clamp(+d.z || 0, -HALF, HALF);
       p.ry = +d.r || 0; p.mv = d.m ? 1 : 0; p.cr = d.c ? 1 : 0; p.seen = performance.now();
+      p.dg = p.role === 'hider' && validDg(d.g) ? d.g : '';
     }
   } else if (d.t === 'like') hostLike(id);
 }
@@ -1996,7 +2846,7 @@ const rankSort = (a, b) => b.score - a.score || (b.catches || 0) - (a.catches ||
 function sendState() {
   if (!G.isHost) return;
   const pl = [];
-  for (const p of G.players.values()) pl.push([p.id, p.name, p.color, p.role, p.score, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), p.mv ? 1 : 0, p.bot ? 1 : 0, p.look || DEFAULT_LOOK, p.cr ? 1 : 0, p.catches || 0, p.survived || 0]);
+  for (const p of G.players.values()) pl.push([p.id, p.name, p.color, p.role, p.score, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), p.mv ? 1 : 0, p.bot ? 1 : 0, p.look || DEFAULT_LOOK, p.cr ? 1 : 0, p.catches || 0, p.survived || 0, p.dg || '']);
   const ns = (G.nextSeek || []).map((id) => G.players.get(id)).filter(Boolean).map((p) => p.name);
   const nl = G.order && G.round < CFG.GAMES ? G.order[G.round] : -1;
   broadcast({ t: 's', ph: G.phase, tl: Math.round(G.timeLeft * 10) / 10, rd: G.round, win: G.win, pl,
@@ -2039,8 +2889,8 @@ function startRound() {
     if (sk) p.seekCount = (p.seekCount || 0) + 1;
     const s = sk ? spawnSeeker() : randomFreeSpot(12);
     sp[p.id] = s; r[p.id] = p.role;
-    p.x = s[0]; p.z = s[1]; p.y = 0; p.cr = 0;
-    if (p.bot) Object.assign(p, { vy: 0, onGround: true, tgt: null, chase: null, stuck: 0, bias: null, mem: 0, crouch: false });
+    p.x = s[0]; p.z = s[1]; p.y = 0; p.cr = 0; p.dg = '';
+    if (p.bot) Object.assign(p, { vy: 0, onGround: true, tgt: null, chase: null, stuck: 0, bias: null, mem: 0, crouch: false, dgWant: '' });
   }
   broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r });
   teleport(sp[G.myId]);
@@ -2085,7 +2935,7 @@ function checkCatches() {
       if (h.role !== 'hider') continue;
       const dx = s.x - h.x, dz = s.z - h.z;
       if (dx * dx + dz * dz < CFG.CATCH * CFG.CATCH && Math.abs(s.y - h.y) < 1.8) {
-        h.role = 'seeker'; s.score += 1; s.catches = (s.catches || 0) + 1;
+        h.role = 'seeker'; h.dg = ''; s.score += 1; s.catches = (s.catches || 0) + 1;
         G.firstOut.push(h.id);
         const first = G.firstOut.length === 1;
         broadcastEv(`🎯 ${s.name} caught ${h.name}!${first ? ' (first out → next seeker)' : ''}`);
@@ -2199,13 +3049,13 @@ function applyState(d) {
   if (d.sd && d.ph !== 'lobby' && d.ph !== 'final') buildMap(d.sd, d.loc);
   const seen = new Set();
   for (const a of d.pl) {
-    const [id, name, color, role, score, x, y, z, ry, mv, bot, look, cr, catches, survived] = a;
+    const [id, name, color, role, score, x, y, z, ry, mv, bot, look, cr, catches, survived, dg] = a;
     seen.add(id);
     let p = G.players.get(id);
     if (!p) { p = { id }; G.players.set(id, p); }
     const oldRole = p.role, oldScore = p.score;
     Object.assign(p, { name, color, role, score, bot: !!bot, look: validLook(look) ? look : DEFAULT_LOOK, catches, survived });
-    if (id !== G.myId) Object.assign(p, { x, y, z, ry, mv, cr });
+    if (id !== G.myId) Object.assign(p, { x, y, z, ry, mv, cr, dg: validDg(dg) ? dg : '' });
     else if (G.phase === 'seek' && d.ph === 'seek') {
       if (oldRole === 'hider' && role === 'seeker') caughtFx();
       else if (oldScore != null && score > oldScore) catchFx();
@@ -2219,7 +3069,7 @@ function applyState(d) {
 let clientNetAcc = 0;
 function sendPos() {
   if (G.conn && G.conn.open) {
-    try { G.conn.send({ t: 'p', x: r2(me.x), y: r2(me.y), z: r2(me.z), r: r2(me.ry), m: me.mv, c: me.crouch ? 1 : 0 }); } catch (e) {}
+    try { G.conn.send({ t: 'p', x: r2(me.x), y: r2(me.y), z: r2(me.z), r: r2(me.ry), m: me.mv, c: me.crouch ? 1 : 0, g: me.dg }); } catch (e) {}
   }
 }
 function clientNet(dt) {
@@ -2330,21 +3180,31 @@ function caughtFx() { toast('😵 Caught! Now YOU are a seeker 😈', '#ff6b6b')
 function catchFx(name) { toast('🎯 Caught ' + (name || 'one') + '! +1', '#ffcc33'); beep(990, 0.15, 'square', 0.05); }
 
 let actx = null;
+function getCtx() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { actx = new AC({ latencyHint: isTouch ? 'playback' : 'interactive' }); } catch (e) { actx = new AC(); }
+  }
+  return actx;
+}
 function beep(f = 600, d = 0.12, type = 'sine', v = 0.08) {
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
+    getCtx();
+    if (actx.state !== 'running') return;
+    const t = actx.currentTime + 0.01, o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(v, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+    g.gain.setValueAtTime(0.0001, t);                     // tiny fade-in: no click / pop
+    g.gain.exponentialRampToValueAtTime(v, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g).connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + d);
+    o.start(t); o.stop(t + d + 0.02);
   } catch (e) {}
 }
 
 /* ---------- background music: spooky "ghost" theme, generated live (no files).
    It always plays; the closer a seeker gets to you, the faster (and scarier) it gets. ---------- */
-const MUS = { bus: null, send: null, noise: null, next: 0, step: 0, bpm: 70 };
+const MUS = { bus: null, send: null, noise: null, next: 0, step: 0, bpm: 70, near: 0, last: 0 };
+const MUS_LITE = isTouch; // phones: fewer sound voices + more buffer ahead = no crackle
 // D harmonic minor music-box tune, 4 bars x 16 steps (semitones from D5, null = rest)
 const MUS_MEL = [
   12, null, null, null, 7, null, 8, null, 7, null, null, null, 3, null, null, null,
@@ -2355,18 +3215,53 @@ const MUS_CHORDS = [[0, 3, 7], [-4, 0, 3], [5, 8, 12], [7, 11, 14]]; // Dm  Bb  
 const MUS_BASS = [0, -4, 5, 7];                                       // roots (from D2)
 const semi = (base, n) => base * Math.pow(2, n / 12);
 function musInit() {
-  MUS.bus = actx.createGain(); MUS.bus.gain.value = 1.0;
   // compressor: lets the music be loud without crackling
   const comp = actx.createDynamicsCompressor();
   comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
-  const master = actx.createGain(); master.gain.value = 1.6;
-  MUS.bus.connect(comp).connect(master).connect(actx.destination);
+  const master = actx.createGain(); master.gain.value = MUS_LITE ? 1.0 : 1.3; // not over 0 dB = no distortion
+  comp.connect(master).connect(actx.destination);
+  // two songs, each on its own volume knob so they can cross-fade: home page + in game
+  MUS.mode = inRound() ? 'game' : 'menu';
+  MUS.buses = {};
+  for (const m of ['menu', 'game']) { const g = actx.createGain(); g.gain.value = m === MUS.mode ? 1 : 0; g.connect(comp); MUS.buses[m] = g; }
+  MUS.bus = MUS.buses[MUS.mode];
+  MUS.bpm = MUS.mode === 'menu' ? HOME_BPM : 70;
   // echo / haunted-hall reverb
   const dl = actx.createDelay(1.5), fb = actx.createGain(), wet = actx.createGain(), lp = actx.createBiquadFilter();
   dl.delayTime.value = 0.37; fb.gain.value = 0.42; wet.gain.value = 0.55; lp.type = 'lowpass'; lp.frequency.value = 2200;
-  dl.connect(lp).connect(fb).connect(dl); lp.connect(wet).connect(MUS.bus);
+  dl.connect(lp).connect(fb).connect(dl); lp.connect(wet).connect(comp);
   MUS.send = actx.createGain(); MUS.send.connect(dl);
   MUS.next = actx.currentTime + 0.1;
+}
+// switch song: fade the old one out, the new one in, and start it from its first note
+function musSwitch(mode, now) {
+  const old = MUS.buses[MUS.mode], nw = MUS.buses[mode];
+  old.gain.cancelScheduledValues(now); old.gain.setValueAtTime(old.gain.value, now); old.gain.setTargetAtTime(0, now, 0.25);
+  nw.gain.cancelScheduledValues(now); nw.gain.setValueAtTime(nw.gain.value, now); nw.gain.setTargetAtTime(1, now + 0.1, 0.35);
+  MUS.mode = mode; MUS.bus = nw; MUS.step = 0;
+  MUS.next = Math.max(now + 0.12, MUS.next);
+  MUS.bpm = mode === 'menu' ? HOME_BPM : 70;
+}
+/* ---------- HOME PAGE song: bright, playful "adventure" tune (C major) ---------- */
+const HOME_BPM = 104;
+const HOME_MEL = [ // semitones from C5, 4 bars x 16 steps
+  7, null, 9, null, 12, null, 9, null, 7, null, 4, null, 7, null, null, null,
+  9, null, 7, null, 4, null, 2, null, 4, null, null, null, 0, null, null, null,
+  12, null, 9, null, 5, null, 9, null, 12, null, 14, null, 12, null, null, null,
+  14, null, 12, null, 11, null, 7, null, 2, null, 4, null, 7, null, null, 4];
+const HOME_CHORDS = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]]; // C  Am  F  G   (from C4)
+const HOME_BASS = [0, -3, 5, 7];                                       // roots (from C2)
+function homeStep(t, s, sp) {
+  const bar = (s / 16) | 0, inBar = s % 16;
+  if (inBar === 0) for (const n of HOME_CHORDS[bar]) musTone(semi(261.63, n), t, sp * 15, 'sine', 0.05, true, 0.12); // soft chord
+  if (inBar % 4 === 0) musTone(semi(65.41, HOME_BASS[bar] + (inBar % 8 ? 7 : 0)), t, sp * 3.2, 'triangle', 0.26, false, 0.01); // bouncy bass
+  if (inBar % 8 === 0) { const k = musTone(120, t, 0.16, 'sine', 0.45, false, 0.004); k.frequency.exponentialRampToValueAtTime(45, t + 0.14); } // soft kick
+  if (inBar % 4 === 2) musTick(t, 0.1);                                                                                 // shaker
+  const n = HOME_MEL[s];
+  if (n !== null) {                                                                                                       // pluck melody
+    musTone(semi(523.25, n), t, 0.32, 'triangle', 0.17, true, 0.005);
+    if (!MUS_LITE) musTone(semi(1046.5, n), t, 0.18, 'sine', 0.04, true, 0.005);
+  }
 }
 function musOut(node, wet) { node.connect(MUS.bus); if (wet) node.connect(MUS.send); }
 function musTone(f, t, d, type, v, wet, atk = 0.01) {
@@ -2387,8 +3282,8 @@ function musPad(chord, t, d, near) {
   g.gain.linearRampToValueAtTime(0.09, t + d * 0.35);
   g.gain.linearRampToValueAtTime(0.0001, t + d * 1.05);
   f.connect(g); musOut(g, true);
-  for (const n of chord) for (const det of [-7, 7]) {
-    const o = actx.createOscillator(); o.type = 'sawtooth';
+  for (const n of chord) for (const det of MUS_LITE ? [0] : [-7, 7]) {
+    const o = actx.createOscillator(); o.type = MUS_LITE ? 'triangle' : 'sawtooth';
     o.frequency.value = semi(146.83, n); o.detune.value = det;
     o.connect(f); o.start(t); o.stop(t + d * 1.1);
   }
@@ -2431,23 +3326,31 @@ function musTick(t, v) {
 // music always plays: (re)start the audio engine on any tap / key / click if the browser paused it
 function musWake() {
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    getCtx();
     if (actx.state !== 'running') actx.resume();
   } catch (e) {}
 }
 for (const ev of ['pointerdown', 'touchstart', 'keydown']) addEventListener(ev, musWake, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) musWake(); });
-// near: 0 (no seeker around) .. 1 (seeker right next to you)
-function updateMusic(dt, near) {
+// near: 0 (no seeker around) .. 1 (seeker right next to you) — set every frame by the HUD
+function updateMusic(dt, near) { MUS.near = near; }
+// the music is scheduled by its own timer (not the drawing loop), well ahead of time,
+// so a slow frame on a phone can't make the sound stutter
+const MUS_AHEAD = MUS_LITE ? 0.6 : 0.25;
+function musSchedule() {
   if (!actx) return;
   if (actx.state !== 'running') { if (actx.state === 'suspended') actx.resume().catch(() => {}); return; }
   if (!MUS.bus) musInit();
-  const target = 70 + 85 * near; // 70 bpm creepy-slow -> 155 bpm panic
+  const now = actx.currentTime, dt = Math.min(0.5, now - (MUS.last || now)), near = MUS.near;
+  MUS.last = now;
+  const mode = inRound() ? 'game' : 'menu'; // home page / lobby / settings = home song, playing = ghost song
+  if (mode !== MUS.mode) musSwitch(mode, now);
+  const target = mode === 'menu' ? HOME_BPM : 70 + 85 * near; // game: 70 bpm creepy-slow -> 155 bpm panic
   MUS.bpm += (target - MUS.bpm) * Math.min(1, dt * (target > MUS.bpm ? 4 : 1.5));
-  const now = actx.currentTime;
   if (MUS.next < now - 0.2) MUS.next = now + 0.05; // tab was in background: carry on from now
-  while (MUS.next < now + 0.2) {
+  while (MUS.next < now + MUS_AHEAD) {
     const t = MUS.next, s = MUS.step % 64, sp = 60 / MUS.bpm / 4; // one 16th note
+    if (mode === 'menu') { homeStep(t, s, sp); MUS.next += sp; MUS.step++; continue; }
     const bar = (s / 16) | 0, inBar = s % 16;
     if (inBar === 0) {
       musPad(MUS_CHORDS[bar], t, sp * 16, near);
@@ -2460,11 +3363,12 @@ function updateMusic(dt, near) {
     const n = MUS_MEL[s];
     if (n !== null) { // music box: bright sine + a soft octave shimmer, with echo
       musTone(semi(587.33, n), t, 0.9, 'sine', 0.18, true);
-      musTone(semi(1174.66, n), t, 0.35, 'triangle', 0.04, true);
+      if (!MUS_LITE) musTone(semi(1174.66, n), t, 0.35, 'triangle', 0.04, true);
     }
     MUS.next += sp; MUS.step++;
   }
 }
+setInterval(musSchedule, 80);
 
 let hudAcc = 0, lastSec = -1;
 const dangerEl = $('danger'), stamEl = $('stamina').firstElementChild;
@@ -2488,7 +3392,12 @@ function updateHud(dt) {
   const hidEl = $('hidInd'), hiderNow = my && my.role === 'hider' && (G.phase === 'hide' || G.phase === 'seek');
   const how = hiderNow ? hiddenHow(me) : '';
   const hidState = !hiderNow ? '' : how ? 'yes' : 'no';
-  const hidText = hidState === 'yes' ? '✅ HIDDEN — ' + how : hidState === 'no' ? (G.phase === 'hide' ? '👀 Not hidden yet — go to a 🙈 spot!' : '👀 Not hidden!') : '';
+  const nq = hiderNow && !me.dg ? nearestProp(me) : null;
+  const dgTip = nq ? ` — ${isTouch ? 'tap 🎭' : 'press E'} to become a ${propName(nq.code)}` : '';
+  const hidText = hidState === 'yes' ? '✅ HIDDEN — ' + how : hidState === 'no' ? (G.phase === 'hide' ? '👀 Not hidden yet' + (dgTip || ' — go to a 🙈 spot!') : '👀 Not hidden!' + dgTip) : '';
+  const dgB = $('dgBtn');
+  dgB.classList.toggle('hidden', !(hiderNow && (me.dg || nq)));
+  dgB.classList.toggle('on', !!me.dg);
   if (hidEl.dataset.s !== hidState + hidText) { hidEl.dataset.s = hidState + hidText; hidEl.className = hidState; hidEl.textContent = hidText; }
   stamEl.style.width = (me.stamina * 100).toFixed(0) + '%';
   hudAcc += dt;
@@ -2629,9 +3538,9 @@ const openAvatar = (open, tab) => {
   }
 };
 $('custBtn').onclick = () => openAvatar(true, 'outfit');
-$('setBtn').onclick = () => openAvatar(true, 'outfit');
+$('setBtn').onclick = () => openAvatar(true, 'game');
 $('avDone').onclick = $('avBack').onclick = () => openAvatar(false);
-function updateStageName() { const n = $('nameIn').value.trim(); $('stageName').textContent = n ? '⭐ ' + n : '⭐ You'; $('stageName').style.display = ''; }
+function updateStageName() { const n = $('nameIn').value.trim(); $('stageName').textContent = n || 'You'; $('stageName').style.display = ''; }
 $('nameIn').addEventListener('input', updateStageName);
 
 /* ---------- rules popup: everyone sees it before the game starts ---------- */
@@ -2648,7 +3557,8 @@ function renderRules() {
     r('😈', `<b>Seeker</b> keeps eyes closed while you hide, then has <b>${Math.round(CFG.SEEK / 60)} minutes</b> to hunt.`) +
     r('👉', '<b>Touch a hider</b> to catch them — caught hiders become seekers too!') +
     r('🏆', 'Survive until the timer ends: <b>+3 points</b>. Each catch: <b>+1 point</b>.') +
-    r('🗺', `<b>${CFG.GAMES} games</b> in 5 places. The first player caught is the next seeker. Most points wins 👑`) +
+    r('🗺', `<b>${CFG.GAMES} games</b> in ${LOCS.length} places. The first player caught is the next seeker. Most points wins 👑`) +
+    r('🎭', `<b>Disguise</b>: stand next to an object (chair, box, vase, barrel…) and ${isTouch ? 'tap <b>🎭</b>' : 'press <b>E</b>'} to turn into it. Stay still — a moving object looks suspicious!`) +
     r('👻', 'Red screen edges + <b>faster ghost music</b> = a seeker is close. Run!') +
     '<div class="rulesSec">Controls</div>' + ctl;
 }
@@ -2689,6 +3599,7 @@ function renderPreview(dt) {
   const w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;
   if (w !== pv.w || h !== pv.h) { pv.w = w; pv.h = h; pv.renderer.setSize(w, h, false); pv.cam.aspect = w / h; pv.cam.updateProjectionMatrix(); }
+  if (box.id === 'menuPv') { try { renderHero(dt, w, h); } catch (e) { heroReveal(); } return; } // the front-page hero
   const who = pv.who || { color: myColor, look: myLook }; // pv.who = the champion on the final screen
   const key = who.color + who.look;
   if (key !== pv.key) {
@@ -2706,6 +3617,83 @@ function renderPreview(dt) {
   pv.renderer.render(pv.scene, pv.cam);
 }
 mountPreview($('menuPv'));
+
+/* ---------- FRONT PAGE hero: your own hider runs in, ducks behind a hedge, then the page reveals itself around them ---------- */
+const REVEAL_AT = 2.6; // seconds after the intro splash — the moment the hider is crouched behind the hedge
+const HERO = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, 1, 0.1, 80), t: 0, ch: null, key: '', px: null, revealed: false, thumbs: false,
+  rm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  shortQ: matchMedia('(max-height:560px) and (orientation:landscape)'), narrowQ: matchMedia('(max-width:900px) and (min-height:561px)') };
+HERO.scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7f66, 1.15));
+{ const s = new THREE.DirectionalLight(0xfff4e0, 1.5); s.position.set(-3, 5, 4); HERO.scene.add(s); }
+const heroShadow = (x, z, sx, sz, op) => {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32), new THREE.MeshBasicMaterial({ color: 0x10201f, transparent: true, opacity: op, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.004, z); m.scale.set(sx, sz, 1); HERO.scene.add(m); return m;
+};
+const heroBlob = heroShadow(0, 0, 1.1, 0.8, 0.16);
+heroShadow(0.38, 0.62, 3, 1.1, 0.13); const crateShadow = heroShadow(-1.25, -0.3, 1.6, 1.3, 0.12);
+[[-0.2, 0.3, 0.36], [0.18, 0.36, 0.42], [0.58, 0.33, 0.38], [0.92, 0.27, 0.32], [0.4, 0.46, 0.3], [0.02, 0.48, 0.29]].forEach(([x, y, r], i) => {
+  const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshStandardMaterial({ color: [0x3e7a4b, 0x356c41, 0x4b8a57][i % 3], roughness: 0.9, flatShading: true }));
+  b.position.set(x, y, 0.62); b.rotation.set(i, i * 2, 0); HERO.scene.add(b); // the hedge
+});
+const heroCrates = new THREE.Group(); HERO.scene.add(heroCrates);
+{ const c1 = new THREE.Mesh(geoBox, crateMats[1]); c1.scale.setScalar(0.58); c1.position.set(-1.25, 0.29, -0.35); c1.rotation.y = 0.35; heroCrates.add(c1);
+  const c2 = new THREE.Mesh(geoBox, crateMats[2]); c2.scale.setScalar(0.38); c2.position.set(-1.2, 0.77, -0.32); c2.rotation.y = -0.2; heroCrates.add(c2); }
+const heroEase = (u) => 1 - Math.pow(1 - clamp(u, 0, 1), 3);
+function heroPose(t) { // run in from the right → turn to the camera → crouch behind the hedge
+  return { x: lerp(4.8, 0.35, heroEase(t / 1.7)), ry: lerp(-Math.PI / 2, -0.28, heroEase((t - 1.45) / 0.7)), c: heroEase((t - 1.75) / 0.6) };
+}
+function heroReveal() { if (HERO.revealed) return; HERO.revealed = true; $('hx').classList.add('is-revealed'); }
+// the two card thumbnails are crops of the hero's own frame (drawn right after it renders)
+function heroThumbs() {
+  HERO.thumbs = true;
+  const cv = pv.cv, W = cv.width, H = cv.height, v = new THREE.Vector3();
+  const at = (o) => { o.getWorldPosition(v); v.project(HERO.cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+  const crops = { head: [at(HERO.ch.head), 0.2], fit: [at(HERO.ch.spine), 0.3] };
+  for (const c of document.querySelectorAll('#menu canvas[data-crop]')) {
+    const [[x, y], f] = crops[c.dataset.crop], s = H * f, g = c.getContext('2d');
+    const n = c.width = c.height = Math.max(240, Math.round(c.clientWidth * Math.min(devicePixelRatio, 2)));
+    g.fillStyle = '#B6C3B0'; g.fillRect(0, 0, n, n);
+    g.drawImage(cv, x - s / 2, y - s / 2, s, s, 0, 0, n, n);
+    c.parentElement.classList.add('on');
+  }
+}
+function renderHero(dt, w, h) {
+  const key = myColor + myLook;
+  if (key !== HERO.key) { if (HERO.ch) HERO.scene.remove(HERO.ch.group); HERO.ch = buildCharacter(myColor, myLook); HERO.key = key; HERO.scene.add(HERO.ch.group); }
+  if (window.__introDone) HERO.t += dt;
+  const t = HERO.rm ? 9 : HERO.t, P = heroPose(t), R = HERO.ch;
+  const spd = HERO.px == null || dt <= 0 ? 0 : Math.abs(P.x - HERO.px) / dt; HERO.px = P.x;
+  R.group.position.set(P.x, 0, 0); R.group.rotation.y = P.ry;
+  animateRig(R, Math.min(spd, 9.5), false, P.c, dt);
+  if (t > 2.4) R.head.rotation.y = Math.sin((t - 2.4) * 0.9) * 0.55; // peeks left… and right
+  heroBlob.position.x = P.x;
+  heroCrates.visible = crateShadow.visible = HERO.shortQ.matches || HERO.narrowQ.matches; // on wide screens the copy sits there
+  // frame the hider: s = height on screen, fx / fy = where on screen
+  const [s, fx, fy] = HERO.shortQ.matches ? [0.5, 0.72, 0.56] : HERO.narrowQ.matches ? [0.42, 0.5, 0.5] : [0.44, 0.5, 0.56];
+  const a = w / h, halfH = 0.85 / s, halfW = halfH * a, d = halfH / Math.tan(15 * Math.PI / 180);
+  const cx = 0.35 - (fx - 0.5) * 2 * halfW, cy = 0.85 + (fy - 0.5) * 2 * halfH;
+  HERO.cam.aspect = a; HERO.cam.updateProjectionMatrix();
+  HERO.cam.position.set(cx, cy + 0.3, d); HERO.cam.lookAt(cx, cy, 0);
+  pv.renderer.render(HERO.scene, HERO.cam);
+  if (!HERO.revealed && t >= REVEAL_AT) heroReveal();
+  if (HERO.revealed && !HERO.thumbs && t >= REVEAL_AT + 0.5) heroThumbs();
+}
+$('hxReplay').onclick = () => {
+  HERO.t = 0; HERO.px = null; HERO.revealed = false; HERO.thumbs = false;
+  $('hx').classList.remove('is-revealed');
+  document.querySelectorAll('#menu .thumb').forEach((e) => e.classList.remove('on'));
+};
+setTimeout(heroReveal, 12000); // never leave the hero blank (3 s intro + 9 s)
+// page links
+$('lnkHow').onclick = $('lnkHow2').onclick = () => showRules();
+$('lnkPlaces').onclick = () => $('why').scrollIntoView({ behavior: 'smooth' });
+$('lnkOutfits').onclick = () => openAvatar(true, 'outfit');
+$('navPlay').onclick = $('whyPlay').onclick = () => $('createBtn').click();
+{ const V = { players: CFG.MAX_PLAYERS, places: LOCS.length, props: Object.keys(PROP_INFO).length, games: CFG.GAMES, seek: Math.round(CFG.SEEK / 60), hide: CFG.HIDE };
+  document.querySelectorAll('#menu [data-cfg]').forEach((e) => { e.textContent = V[e.dataset.cfg]; }); }
+// below the fold: fade up when scrolled into view
+{ const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.18 });
+  document.querySelectorAll('#menu .up').forEach((el) => io.observe(el)); }
 
 /* ---------- landscape on phones: fullscreen + orientation lock (Android); overlay asks iOS users to rotate ---------- */
 async function goLandscape() {
@@ -2751,6 +3739,7 @@ $('copyLink').onclick = () => {
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyC' && !e.repeat && inRound()) crouchOn = !crouchOn;
+  if (e.code === 'KeyE' && !e.repeat && inRound()) toggleDisguise();
   keys[e.code] = true;
   if (inRound() && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
@@ -2819,10 +3808,22 @@ for (const ev of ['touchend', 'touchcancel']) $('jumpBtn').addEventListener(ev, 
 tapBtn($('crouchBtn'), () => { crouchOn = !crouchOn; beep(crouchOn ? 300 : 500, 0.05, 'sine', 0.03); });
 // RUN: tap on / off (no need to hold it)
 tapBtn($('runBtn'), () => { touchRun = !touchRun; $('runBtn').classList.toggle('on', touchRun); });
+// DISGUISE: turn into the object next to you (tap again = back to normal)
+function toggleDisguise() {
+  const my = myPlayer();
+  if (!my || my.role !== 'hider' || !(G.phase === 'hide' || G.phase === 'seek')) return;
+  if (me.dg) { me.dg = ''; toast('🙂 You are yourself again', '#fff'); beep(520, 0.08, 'sine', 0.04); return; }
+  const q = nearestProp(me);
+  if (!q) { toast('🎭 Stand next to an object first', '#fff'); return; }
+  me.dg = q.code; me.crouch = false; crouchOn = false;
+  toast('🎭 You are a ' + propName(q.code) + '! Stay still…', '#c9b6ff');
+  beep(700, 0.1, 'triangle', 0.05); setTimeout(() => beep(980, 0.12, 'triangle', 0.05), 90);
+}
+tapBtn($('dgBtn'), toggleDisguise);
 function resetTouch() {
   releaseJoy(); look.id = null;
   touchRun = touchJump = crouchOn = false;
-  for (const b of ['runBtn', 'jumpBtn', 'crouchBtn']) $(b).classList.remove('on');
+  for (const b of ['runBtn', 'jumpBtn', 'crouchBtn', 'dgBtn']) $(b).classList.remove('on');
 }
 let lastCrUi = null;
 function setCrouchUi(v) {
@@ -2887,7 +3888,7 @@ $('finalLeave').onclick = () => leave();
    MAIN LOOP
    ========================================================= */
 buildMap(424242, 0); // preview map (the mall) behind the menu
-const clock = new THREE.Clock();
+const clock = new THREE.Clock(), menuEl = $('menu');
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -2900,7 +3901,7 @@ function loop() {
   updateAvatars(dt);
   updateCamera();
   updateHud(dt);
-  renderer.render(scene, camera);
+  if (inRound() || menuEl.classList.contains('hidden')) renderer.render(scene, camera); // the front page covers the 3D world: skip it
   if (!inRound()) renderPreview(dt);
 }
 loop();
