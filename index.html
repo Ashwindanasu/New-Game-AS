@@ -12,13 +12,13 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" />
 <title>Hide & Seek 3D - Multiplayer</title>
 <style>
 :root{--acc:#ffcc33;--acc2:#a78bfa;--pink:#ff4fa3;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--txt2:#b4bbe0;
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#0a0818;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0818;font-family:Manrope,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #game{position:fixed;inset:0}
 #game canvas{display:block}
 .hidden{display:none!important}
@@ -159,7 +159,11 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 #counts,#roomInfo{font-size:11px;color:#e6e9ff;background:rgba(10,8,26,.5);padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #feed{display:flex;flex-direction:column;gap:4px;max-width:100%}
 #feed div{background:rgba(10,8,26,.55);padding:4px 9px;border-radius:8px;font-size:12px;transition:opacity .6s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#leaveBtn{pointer-events:auto;padding:6px 11px;font-size:12px;background:rgba(10,8,26,.55);border-radius:10px}
+.hudBtns{display:flex;gap:6px;justify-content:flex-end}
+.hIcon{pointer-events:auto;width:38px;height:38px;padding:0;display:grid;place-items:center;background:rgba(10,8,26,.62);border:1px solid rgba(255,255,255,.22);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.hIcon svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hIcon.exit svg{stroke:#ff8a80}
+.hIcon:active{transform:scale(.92)}
 #score{background:rgba(10,8,26,.55);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:5px 10px;min-width:120px;font-size:12px;max-height:50vh;overflow:hidden}
 #score .s{display:flex;align-items:center;gap:6px;padding:2px 0;white-space:nowrap}
 #score .s .nm{overflow:hidden;text-overflow:ellipsis;max-width:110px}
@@ -259,7 +263,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   #feed div{font-size:10.5px;padding:3px 7px}
   #score{font-size:10.5px;padding:4px 8px;min-width:100px;max-height:44vh}
   #score .s .nm{max-width:80px}
-  #leaveBtn{padding:4px 9px;font-size:11px}
+  .hIcon{width:34px;height:34px;border-radius:10px}.hIcon svg{width:19px;height:19px}
   #hidInd{font-size:11px;padding:3px 9px}
   #stamina{width:130px;height:6px}
   #blind .big{font-size:60px}
@@ -618,6 +622,34 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
 .nightCard .seg button{padding:8px 4px;font-size:13px}
 #hidInd.lit{display:block;background:rgba(255,214,79,.95);color:#111;animation:pulse .35s ease-in-out infinite alternate}
 @media (max-height:540px){.nightCard{padding:10px}.nightCard .seg button{padding:6px 4px;font-size:12px}}
+/* ✨ clear, neat text in game */
+#hud,#endScr,#final,#lobby,#blind,.screen{letter-spacing:.01em}
+#hud{text-shadow:0 1px 2px rgba(0,0,0,.65)}
+#phaseLbl{font-weight:800;color:#e6ecff;letter-spacing:1.2px}
+#timer{font-weight:800}
+#roleBadge{font-weight:800;letter-spacing:.4px}
+#counts,#roomInfo{font-size:12px;font-weight:700;color:#fff;background:rgba(10,8,26,.62)}
+#feed div{font-weight:700;background:rgba(10,8,26,.66)}
+#score{font-size:13px;font-weight:700;background:rgba(10,8,26,.66)}
+#lockHint{font-weight:700}
+#hidInd{font-weight:800;text-shadow:none}
+#crInd{text-shadow:none}
+.sub{color:#c9cfee;line-height:1.45}
+label{color:#c9cfee}
+.tbtn span{font-weight:800}
+@media (max-height:540px){
+  #counts,#roomInfo{font-size:11px}
+  #phaseLbl{font-size:10px}
+  #hidInd{font-size:12px}
+  #score{font-size:12px}
+}
+/* ✨ Home page: no faint letters behind the headline, labels a bit bigger and darker */
+#menu .hxWord{opacity:.45}
+@media (max-height:560px) and (orientation:landscape){#menu .hxWord{opacity:.22}}
+#menu .mono{font-size:11px;letter-spacing:.12em}
+#menu .field .mono,#menu .trust .mono,#menu .note .idx{font-size:10px;color:var(--ink-2)}
+#menu .err.info,#menu .kicker{color:var(--ink-2)}
+#menu .lede{color:var(--ink)}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -872,10 +904,6 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
           </div>
           <div class="err info" id="lobbyErr"></div>
         </div>
-        <div class="card places">
-          <div class="sub">🗺 <b style="color:#fff">10 games</b> in <b style="color:#fff">9 places</b> — best player wins 👑</div>
-          <div class="chips"><span class="chip">🛍️ Mall</span><span class="chip">🛒 Supermarket</span><span class="chip">🏫 School</span><span class="chip">🏡 Village</span><span class="chip">🚢 Port</span><span class="chip">🏠 House</span><span class="chip">🏢 Office</span><span class="chip">🏨 Hotel</span><span class="chip">🏛 Museum</span></div>
-        </div>
         <div class="card nightCard">
           <div class="sub" style="margin-bottom:8px">🌙 <b style="color:#fff">Night games</b> — dark map, the seeker has a 🔦 torch</div>
           <div class="seg" id="nightSeg"><button data-n="off">☀️ Off</button><button data-n="mix">🌗 Every 3rd</button><button data-n="all">🌙 Every game</button></div>
@@ -912,7 +940,7 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
     <div id="feed"></div>
   </div>
   <div class="hudR">
-    <button id="leaveBtn" class="sec">✖ Leave</button>
+    <div class="hudBtns"><button id="homeBtn" class="sec hIcon" title="Home page" aria-label="Home page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.6V20h5v-5.5h3V20h5V9.6"/></svg></button><button id="leaveBtn" class="sec hIcon exit" title="Leave the game" aria-label="Leave the game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14"/><path d="M10 12h10"/><path d="m16.5 8.5 3.5 3.5-3.5 3.5"/></svg></button></div>
     <div id="score"></div>
   </div>
   <div class="hudB">
@@ -2433,7 +2461,7 @@ function spawnSeeker() {
 function makeTag(text, bg) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 112;
   const x = c.getContext('2d');
-  x.font = 'bold 52px system-ui,sans-serif';
+  x.font = '800 54px Manrope,system-ui,sans-serif';
   const w = Math.min(500, x.measureText(text).width + 56);
   x.fillStyle = bg; x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5; x.beginPath();
   if (x.roundRect) x.roundRect(256 - w / 2, 12, w, 86, 30); else x.rect(256 - w / 2, 12, w, 86);
@@ -2443,7 +2471,7 @@ function makeTag(text, bg) {
   x.fillStyle = '#fff'; x.fillText(text, 256, 58);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-  s.scale.set(2.3, 0.5, 1); s.position.y = 2.2; s.renderOrder = 5;
+  s.scale.set(2.6, 0.57, 1); s.position.y = 2.2; s.renderOrder = 5;
   return s;
 }
 /* ---------- customizable character model ---------- */
@@ -3666,13 +3694,19 @@ function musWanted() {
   return inRound() ? 'game' : 'menu';
 }
 function musWake() {
+  if (document.hidden) return;
   try {
     getCtx();
     if (actx.state !== 'running') actx.resume();
   } catch (e) {}
 }
 for (const ev of ['pointerdown', 'touchstart', 'keydown']) addEventListener(ev, musWake, true);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) musWake(); });
+// leaving the game (home screen, another app, another tab, phone locked) = all sound stops; coming back = it plays again
+function musSleep() { try { if (actx && actx.state === 'running') actx.suspend(); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.hidden) musSleep(); else musWake(); });
+addEventListener('pagehide', musSleep);
+addEventListener('blur', () => { if (isTouch) musSleep(); });
+addEventListener('focus', () => { if (!document.hidden) musWake(); });
 // near: 0 (no seeker around) .. 1 (seeker right next to you) — set every frame by the HUD
 function updateMusic(dt, near) { MUS.near = near; }
 // the music is scheduled by its own timer (not the drawing loop), well ahead of time,
@@ -3680,7 +3714,7 @@ function updateMusic(dt, near) { MUS.near = near; }
 const MUS_AHEAD = MUS_LITE ? 0.6 : 0.25;
 function musSchedule() {
   if (!actx) return;
-  if (actx.state !== 'running') { if (actx.state === 'suspended') actx.resume().catch(() => {}); return; }
+  if (actx.state !== 'running') { if (actx.state === 'suspended' && !document.hidden) actx.resume().catch(() => {}); return; }
   if (!MUS.bus) musInit();
   const now = actx.currentTime, dt = Math.min(0.5, now - (MUS.last || now)), near = MUS.near;
   MUS.last = now;
@@ -3920,6 +3954,8 @@ function renderAvatarOpts() {
       `<label>👆 Look-around speed</label><div class="setRow"><input type="range" id="sensIn" min="0.4" max="2.5" step="0.1" value="${SENS}"><span id="sensVal">${SENS.toFixed(1)}x</span></div>` +
       `<label>🕹 Touch buttons</label><button class="sec" id="setBtns" style="width:100%">✋ Move &amp; resize the buttons</button>` +
       `<label>📜 Rules</label><button class="sec" id="setRules" style="width:100%">📜 Show the game rules</button>` +
+      `<label>🗺 Places</label><div class="places"><div class="sub">${CFG.GAMES} games, played in these ${LOCS.length} places — best player wins 👑</div>` +
+      `<div class="chips">${LOCS.map((_, i) => `<span class="chip">${esc(locLabel(i))}</span>`).join('')}</div></div>` +
       `<div class="lobbyCredit" style="margin-top:16px">Developed by <b>ASHWIN D</b></div>`
   };
   $('avOpts').innerHTML = tabs[avTab];
@@ -4157,7 +4193,7 @@ $('codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom
 $('addBot').onclick = addBot;
 $('remBot').onclick = removeBot;
 $('startBtn').onclick = () => { if (rulesSeen) startGame(); else showRules(startGame); }; // rules pop up before the first game
-const leave = () => { try { G.peer && G.peer.destroy(); } catch (e) {} location.href = location.pathname; };
+const leave = () => { musSleep(); try { G.peer && G.peer.destroy(); } catch (e) {} location.href = location.pathname; };
 // every Leave button asks first (Yes / No popup)
 let askThen = null;
 function ask(title, sub, then) {
@@ -4180,6 +4216,9 @@ const askLeave = () => ask('Leave the game?', G.isHost
   : inRound() ? 'You will leave this game. Your friends keep playing.' : 'You will leave this room.', leave);
 $('lobbyLeave').onclick = askLeave;
 $('leaveBtn').onclick = askLeave;
+$('homeBtn').onclick = () => ask('Go to the Home page?', G.isHost
+  ? 'You are the host — the game will close for everyone.'
+  : 'You will leave this game and go back to the Home page.', leave);
 $('discBtn').onclick = leave;
 $('copyCode').onclick = () => {
   navigator.clipboard?.writeText(G.roomCode).then(() => { $('lobbyErr').textContent = '✅ Code copied!'; }).catch(() => {});
