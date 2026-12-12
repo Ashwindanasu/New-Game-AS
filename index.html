@@ -514,7 +514,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   #menu .err{margin-top:6px}
   #menu .hxSide{display:none}
   #menu .strip{grid-template-columns:1fr auto;bottom:max(12px,var(--sb));left:auto;width:auto}
-  #menu .strip > div:first-child,#menu .strip .mid{display:none}
+  #menu .strip{grid-template-columns:auto auto}
+  #menu .strip > div:first-child{display:none}
   #menu .hxShade{background:linear-gradient(90deg,rgba(182,195,176,.8) 0%,rgba(182,195,176,0) 46%)}
 }
 @media (max-height:400px) and (orientation:landscape){ #menu .lede{display:none} }
@@ -532,6 +533,75 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   #menu .rv,#menu .up,#menu .thumb canvas,#menu .draw,#menu .ruler i{transition:none!important}
   #menu .shim,#menu .eye .ring{animation:none}
 }
+
+/* ===== teams, celebration, drone shot, dance, button editor, credit ===== */
+#endScr{pointer-events:auto;cursor:pointer}
+#endScr .panel{animation:endIn .55s cubic-bezier(.2,.7,.1,1)}
+@keyframes endIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.tapHint{margin-top:12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#cfd8f5;font-weight:800;animation:pulse 1.2s ease-in-out infinite alternate}
+.teamScore{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+.teamScore span{padding:5px 12px;border-radius:999px;font-weight:900;font-size:14px;white-space:nowrap}
+.teamScore span.lead{box-shadow:0 0 0 2px #ffcc33}
+.t0{background:rgba(229,57,53,.9)}.t1{background:rgba(30,136,229,.9)}
+.teamWin{font-size:clamp(18px,3vw,26px);font-weight:900;letter-spacing:1px;margin:4px 0 8px}
+#fade{position:fixed;inset:0;z-index:90;background:#05030a;opacity:0;pointer-events:none;transition:opacity .75s ease}
+#fade.on{opacity:1;transition:none}
+#fx{position:fixed;inset:0;z-index:26;pointer-events:none;width:100%;height:100%}
+#drone{position:fixed;inset:0;z-index:14;pointer-events:none;display:none}
+#drone.on{display:block}
+#drone::before,#drone::after{content:"";position:absolute;left:0;right:0;height:10vh;background:#000;transition:transform .6s ease}
+#drone::before{top:0}#drone::after{bottom:0}
+#drone.out::before{transform:translateY(-100%)}#drone.out::after{transform:translateY(100%)}
+#drone .cap{position:absolute;left:0;right:0;bottom:14vh;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.75);animation:capIn 1.1s cubic-bezier(.2,.7,.1,1) both;transition:opacity .45s}
+#drone .cap small{display:block;font-size:12px;letter-spacing:5px;text-transform:uppercase;color:#ffcc33;font-weight:900}
+#drone .cap b{display:block;font-size:clamp(26px,5vw,50px);font-weight:900;line-height:1.1}
+#drone .cap i{display:block;font-style:normal;font-size:12px;color:#e6ebff;margin-top:6px;letter-spacing:1px}
+#hud.droning .hudB,#hud.droning #lockHint{visibility:hidden}
+#drone .skip{position:absolute;bottom:calc(10vh + 10px);right:max(14px,var(--sr));font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.75);font-weight:800}
+#drone.out .cap,#drone.out .skip{opacity:0}
+@keyframes capIn{from{opacity:0;transform:translateY(16px);letter-spacing:4px}to{opacity:1;transform:none}}
+/* lobby: solo / teams */
+.modeSeg{margin-bottom:10px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.team{display:flex;flex-direction:column;gap:6px;min-width:0;border-radius:14px;padding:8px;border:1px solid var(--line)}
+.team.t0b{background:rgba(229,57,53,.12);border-color:rgba(229,57,53,.5)}
+.team.t1b{background:rgba(30,136,229,.12);border-color:rgba(30,136,229,.5)}
+.team h4{display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.team h4 small{opacity:.7;font-weight:700}
+.team .plist{margin:0}
+.team .plist li{padding:6px 8px;font-size:13px;gap:7px}
+.team .plist li.empty{justify-content:center;color:var(--txt2);font-weight:600;font-size:12px;border-style:dashed}
+button.swapB,button.addB{margin-left:auto;padding:4px 9px;font-size:12px;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;box-shadow:none;border:1px solid var(--line);flex:none}
+button.swapB{font-size:15px;line-height:1}
+.lobbyCredit{text-align:center;font-size:10px;letter-spacing:3px;color:var(--txt2);text-transform:uppercase;margin-top:8px}
+.lobbyCredit b{color:var(--acc)}
+/* dance button */
+#danceBtn{right:calc(196px + var(--sr));bottom:calc(14px + var(--sb))}
+#danceBtn.on{background:rgba(255,79,163,.88);border-color:var(--pink)}
+@media (max-height:540px){.modeSeg{margin-bottom:6px}.modeSeg button{padding:6px}.team{padding:6px}.team h4{font-size:12px}#danceBtn{right:calc(170px + var(--sr));bottom:calc(8px + var(--sb))}}
+/* touch-button editor: drag to move, slider to resize */
+#btnEdit{position:fixed;inset:0;z-index:70;background:rgba(5,3,14,.74);display:none}
+#btnEditBar{position:fixed;z-index:72;top:max(10px,var(--st));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+  background:rgba(22,16,52,.96);border:1px solid var(--line);border-radius:16px;padding:10px 14px;width:min(680px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#btnEditBar .t{font-size:12px;color:var(--txt2);flex:1 1 100%;text-align:center}
+#btnEditBar b{font-size:13px;min-width:72px;text-align:center}
+#btnEditBar input[type=range]{width:min(200px,36vw)}
+#btnEditBar button{padding:8px 14px;font-size:13px}
+body.editing #btnEdit{display:block}
+body.editing #btnEditBar{display:flex}
+body.editing #touch{z-index:71}
+body.editing #joyZone{pointer-events:none}
+body.editing #touch .tbtn,body.editing #joy{pointer-events:auto;cursor:grab;touch-action:none;outline:2px dashed rgba(255,255,255,.6);outline-offset:5px}
+body.editing #touch .hidden{display:flex!important}
+body.editing #touch .sel{outline:3px solid var(--acc)}
+/* credit */
+#splash .credit{position:absolute;left:0;right:0;bottom:max(16px,var(--sb));text-align:center;font-size:min(3vmin,13px);letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.72);opacity:0;animation:fadeUp 1s ease 2s forwards}
+#splash .credit b{color:#ffd54f}
+#menu .credit{margin-top:70px;padding-top:30px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#menu .credit .mono{color:var(--ink-3);font-size:9px}
+#menu .credit b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(36px,4.4vw,60px);line-height:1;letter-spacing:.02em;color:var(--ink)}
+#menu .credit b span{color:var(--orange)}
+#menu .strip .mid b{color:var(--ink);font-weight:500}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -574,6 +644,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   </svg>
   <div class="title"><span style="animation-delay:.6s">H</span><span style="animation-delay:.72s">I</span><span style="animation-delay:.84s">D</span><span style="animation-delay:.96s">E</span><span class="sp"></span><span class="amp" style="animation-delay:1.1s">&amp;</span><span class="sp"></span><span style="animation-delay:1.24s">S</span><span style="animation-delay:1.36s">E</span><span style="animation-delay:1.48s">E</span><span style="animation-delay:1.6s">K</span><span class="d3" style="animation-delay:1.8s">3D</span></div>
   <div class="tagline">Hide • Seek • Win with friends</div>
+  <div class="credit">Developed by <b>ASHWIN D</b></div>
   <div class="bar"><div></div></div>
 </div>
 <script>
@@ -587,6 +658,9 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 </script>
 <div id="game"></div>
 <div id="danger"></div>
+<div id="fade"></div>
+<canvas id="fx"></canvas>
+<div id="drone"><div class="skip">TAP TO SKIP ›</div><div class="cap"><small id="drLbl"></small><b id="drName"></b><i id="drSub"></i></div></div>
 
 <!-- MENU: cinematic front page (create / join a room) -->
 <div id="menu" class="screen">
@@ -648,7 +722,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 
     <div class="strip mono rv" style="--d:8">
       <div>Hider 01 <span class="sp" id="stageName">You</span></div>
-      <div class="mid"><span data-cfg="games">10</span> games · <span data-cfg="seek">2</span> min hunt</div>
+      <div class="mid">Developed by <b>ASHWIN D</b></div>
       <button class="replay mono" id="hxReplay">↻ Replay</button>
     </div>
   </section>
@@ -720,6 +794,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
         <p>The seeker is counting. <em>Ready?</em></p>
         <button class="cta" id="whyPlay">Create a room <i>→</i></button>
       </div>
+      <footer class="credit up"><span class="mono">Designed &amp; developed by</span><b>ASHWIN D<span>.</span></b><span class="mono">Hide &amp; Seek 3D · 2026</span></footer>
     </div>
   </section>
 </div>
@@ -788,17 +863,21 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
       </div>
       <div class="col">
         <div class="card grow" style="display:flex;flex-direction:column">
+          <div class="seg modeSeg" id="modeSeg"><button data-m="solo">👤 Solo</button><button data-m="team">👥 Teams</button></div>
           <label>👥 Players (<span id="pCount">0</span>/10)</label>
           <ul class="plist two scroll grow" id="plist"></ul>
+          <div class="teams scroll grow hidden" id="teamsBox"></div>
         </div>
         <div id="hostCtrls">
           <div class="row" style="margin-top:0">
             <button class="sec" id="addBot">🤖 Add bot</button>
+            <button class="sec hidden" id="shuffleBtn">🔀 Shuffle</button>
             <button class="sec" id="remBot">➖ Remove bot</button>
           </div>
           <button class="big full" id="startBtn">▶ Start Game</button>
         </div>
         <div id="waitMsg" class="waitMsg">⏳ Waiting for the host to start…</div>
+        <div class="lobbyCredit">Developed by <b>ASHWIN D</b></div>
       </div>
     </div>
   </div>
@@ -823,7 +902,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
     <div id="crInd">🧎 Crouching</div>
     <div id="stamina"><div></div></div>
   </div>
-  <div id="help">WASD / Arrows – move • Shift – sprint • Space – jump • <b>C</b> – crouch • <b>E</b> – disguise<br>Mouse – look • Scroll – zoom • Esc – free mouse</div>
+  <div id="help">WASD / Arrows – move • Shift – sprint • Space – jump • <b>C</b> – crouch • <b>E</b> – disguise<br><b>B</b> – dance • Mouse – look • Scroll – zoom • Esc – free mouse</div>
 </div>
 
 <div id="blind" class="hidden">
@@ -837,8 +916,10 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   <div class="panel" style="text-align:center">
     <h1 id="endTitle"></h1>
     <div class="sub" id="endSub"></div>
+    <div class="teamScore hidden" id="endTeams"></div>
     <ul class="plist" id="endList"></ul>
     <div class="sub" id="endNext" style="margin:12px 0 0"></div>
+    <div class="tapHint" id="endTap">Tap anywhere to continue ›</div>
   </div>
 </div>
 
@@ -857,6 +938,13 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
   <div class="tbtn" id="crouchBtn"><i>🧎</i><span>CROUCH</span></div>
   <div class="tbtn" id="runBtn"><i>⚡</i><span>RUN</span></div>
   <div class="tbtn hidden" id="dgBtn"><i>🎭</i><span>DISGUISE</span></div>
+  <div class="tbtn" id="danceBtn"><i>💃</i><span>DANCE</span></div>
+</div>
+<div id="btnEdit"></div>
+<div id="btnEditBar">
+  <div class="t">✋ Drag any button to move it • tap a button, then slide to make it bigger or smaller</div>
+  <b id="beName">JUMP</b><input type="range" id="beSize" min="0.6" max="1.8" step="0.05" value="1"><span id="beVal">100%</span>
+  <button class="sec" id="beReset">↺ Reset</button><button id="beDone">✅ Done</button>
 </div>
 
 <!-- RULES popup (shown before the game starts; 📜 opens it any time) -->
@@ -877,6 +965,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
       </div>
       <div class="col scroll" style="text-align:center">
         <div class="sub" style="margin-bottom:2px">🏁 All 10 games finished!</div>
+        <div class="teamWin hidden" id="finalTeams"></div>
         <div class="champLbl">🏆 NUMBER 1 PLAYER</div>
         <h1 id="champName">—</h1>
         <div class="sub" id="champSub"></div>
@@ -947,16 +1036,22 @@ const G = {
   phase: 'menu', timeLeft: 0, round: 0, seed: 0, win: '',
   lastState: 0, disconnected: false,
   loc: 0, order: null, matchSeed: 0, roundSeed: 0, firstOut: [], nextSeek: [],
-  nextNames: [], nextLoc: -1, champ: null, likes: new Set(), likedLocal: false
+  nextNames: [], nextLoc: -1, champ: null, likes: new Set(), likedLocal: false,
+  mode: 'solo', firstTeam: 0, seekTeam: 0, skips: new Set(), skipN: 0, skipOf: 0, mySkip: false, quietUntil: 0
 };
-const me = { x: 0, y: 0, z: 0, vy: 0, onGround: true, ry: 0, mv: 0, stamina: 1, crouch: false, crV: 0, dg: '' };
+const TEAM_NAME = ['Red', 'Blue'], TEAM_ICON = ['🔴', '🔵'];
+const teamMode = () => G.mode === 'team';
+const teamTotals = () => { const t = [0, 0]; for (const p of G.players.values()) t[p.team ? 1 : 0] += p.score || 0; return t; };
+const smallerTeam = () => { const n = [0, 0]; for (const p of G.players.values()) n[p.team ? 1 : 0]++; return n[1] < n[0] ? 1 : 0; };
+const me = { x: 0, y: 0, z: 0, vy: 0, onGround: true, ry: 0, mv: 0, stamina: 1, crouch: false, crV: 0, dg: '', dance: false };
 const cam = { yaw: 0, pitch: 0.35, dist: 7 };
 const keys = {};
 let myName = localStorage.getItem('hs3d-name') || '';
 let myColor = localStorage.getItem('hs3d-color') || COLORS[(Math.random() * COLORS.length) | 0];
 let myLook = localStorage.getItem('hs3d-look');
 if (!validLook(myLook)) myLook = randomLook();
-const inRound = () => G.phase === 'hide' || G.phase === 'seek' || G.phase === 'end';
+const inRoundPh = (ph) => ph === 'hide' || ph === 'seek' || ph === 'end';
+const inRound = () => inRoundPh(G.phase);
 const myPlayer = () => G.players.get(G.myId);
 
 /* =========================================================
@@ -2503,9 +2598,27 @@ function animateRig(R, speed, airborne, c, dt) {
 }
 
 
+// 💃 dance: arms up, hips sway, bounce to the beat
+function danceRig(R, t) {
+  const w = t * 7.5, s2 = Math.sin(t * 3.75);
+  R.pelvis.position.y = R.hipY - 0.05 + 0.05 * Math.abs(Math.sin(w));
+  R.pelvis.rotation.y = 0.35 * s2;
+  R.spine.rotation.set(0.04, 0, 0.14 * s2);
+  for (let i = 0; i < 2; i++) {
+    const sd = i ? 1 : -1, ph = w + i * Math.PI;
+    R.arms[i].rotation.set(-0.25 + 0.45 * Math.sin(ph), 0, sd * (2.2 + 0.4 * Math.sin(w + i)));
+    R.elbows[i].rotation.x = -0.5 - 0.45 * Math.abs(Math.sin(ph));
+    const k = Math.max(0, Math.sin(ph));
+    R.legs[i].rotation.set(-0.35 * k, 0, sd * 0.12);
+    R.knees[i].rotation.x = 0.7 * k;
+    R.feet[i].rotation.x = -0.3 * k;
+  }
+  R.head.rotation.z = 0.16 * Math.sin(w);
+}
+
 const avatars = new Map();
 function makeAvatar(p) {
-  const ch = buildCharacter(p.color, p.look);
+  const ch = buildCharacter(p.color, p.look), tk = teamMode() ? (p.team ? 1 : 0) : -1;
   const g = new THREE.Group(); g.add(ch.group);
   // seeker look: devil horns + red ring
   const hat = new THREE.Group();
@@ -2518,14 +2631,15 @@ function makeAvatar(p) {
   const ringM = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 28), new THREE.MeshBasicMaterial({ color: 0xff3333, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
   ringM.rotation.x = -Math.PI / 2; ringM.position.y = 0.05;
   const mine = p.id === G.myId;
-  const tagN = makeTag(mine ? '⭐ ' + p.name + ' (You)' : p.name, mine ? 'rgba(25,135,70,.88)' : 'rgba(20,30,60,.78)');
+  const tagN = makeTag(mine ? '⭐ ' + p.name + ' (You)' : (tk >= 0 ? TEAM_ICON[tk] + ' ' : '') + p.name,
+    mine ? 'rgba(25,135,70,.88)' : tk === 0 ? 'rgba(198,40,40,.86)' : tk === 1 ? 'rgba(21,101,192,.86)' : 'rgba(20,30,60,.78)');
   const tagS = makeTag('😈 ' + p.name + (mine ? ' (You)' : ''), 'rgba(200,0,0,.85)');
   if (mine) { tagN.scale.multiplyScalar(0.7); tagS.scale.multiplyScalar(0.7); } // your own tag is closest to the camera — keep it small
   ch.head.add(hat); g.add(ringM, tagN, tagS);
   g.position.set(p.x || 0, p.y || 0, p.z || 0);
   scene.add(g);
   return { group: g, R: ch, hat, ring: ringM, tagN, tagS, cr: 0, spd: 0, airT: 0, px: g.position.x, py: g.position.y, pz: g.position.z,
-    name: p.name, color: p.color, look: p.look };
+    name: p.name, color: p.color, look: p.look, tk };
 }
 function updateAvatars(dt) {
   const show = inRound();
@@ -2533,9 +2647,10 @@ function updateAvatars(dt) {
   const myRole = my && my.role;
   for (const p of G.players.values()) {
     let a = avatars.get(p.id);
-    if (a && (a.name !== p.name || a.color !== p.color || a.look !== p.look)) { scene.remove(a.group); avatars.delete(p.id); a = null; }
+    const tk = teamMode() ? (p.team ? 1 : 0) : -1;
+    if (a && (a.name !== p.name || a.color !== p.color || a.look !== p.look || a.tk !== tk)) { scene.remove(a.group); avatars.delete(p.id); a = null; }
     if (!a) { a = makeAvatar(p); avatars.set(p.id, a); }
-    a.group.visible = show;
+    a.group.visible = show && !(p.gh && p.id !== G.myId); // caught players watch invisibly
     if (!show) continue;
     let tr;
     if (p.id === G.myId) { a.group.position.set(me.x, me.y, me.z); tr = me.ry; }
@@ -2561,6 +2676,8 @@ function updateAvatars(dt) {
     a.cr += ((crouching ? 1 : 0) - a.cr) * Math.min(1, 10 * dt);
     const c = a.cr;
     animateRig(a.R, a.spd, airborne, c, dt);
+    const dancing = (p.id === G.myId ? me.dance : p.dn) && a.spd < 0.6 && !airborne && c < 0.5;
+    if (dancing) danceRig(a.R, a.R.t); else a.R.head.rotation.z = 0;
     a.tagN.position.y = a.tagS.position.y = 2.2 - 0.62 * c;
     const seeker = p.role === 'seeker';
     const dg = seeker ? '' : (p.id === G.myId ? me.dg : p.dg) || '';
@@ -2598,7 +2715,7 @@ function updateMe(dt) {
   ix += joy.x; iz -= joy.y;
   let len = Math.hypot(ix, iz);
   if (len > 1) { ix /= len; iz /= len; len = 1; }
-  const frozen = my.role === 'seeker' && G.phase === 'hide';
+  const frozen = (my.role === 'seeker' && G.phase === 'hide') || droneOn();
   if (frozen) { ix = iz = 0; len = 0; }
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   const wx = fx * iz + rx * ix, wz = fz * iz + rz * ix;
@@ -2622,11 +2739,13 @@ function updateMe(dt) {
   if (touchJump && !me.onGround) touchJump = false; // one tap = one jump
   if (len > 0.1) me.ry = Math.atan2(wx, wz);
   me.mv = len > 0.1 ? 1 : 0;
+  if (me.mv || jumpKey || me.dg) me.dance = false;
+  my.dn = me.dance ? 1 : 0;
   my.x = me.x; my.y = me.y; my.z = me.z; my.ry = me.ry; my.mv = me.mv; my.cr = me.crouch ? 1 : 0; my.dg = me.dg;
 }
 function teleport(s) {
   if (!s) return;
-  me.x = s[0]; me.z = s[1]; me.y = 0; me.vy = 0; me.stamina = 1; me.onGround = true; me.crouch = false; crouchOn = false; stuckHintT = 0; me.dg = '';
+  me.x = s[0]; me.z = s[1]; me.y = 0; me.vy = 0; me.stamina = 1; me.onGround = true; me.crouch = false; crouchOn = false; stuckHintT = 0; me.dg = ''; me.dance = false;
   cam.yaw = Math.atan2(s[0], s[1]); // face the center
   const my = myPlayer();
   if (my) { my.x = me.x; my.y = 0; my.z = me.z; }
@@ -2651,7 +2770,34 @@ function updateCamera() {
   camera.position.copy(_head).addScaledVector(_dir, d);
   if (camera.position.y < 0.3) camera.position.y = 0.3;
   camera.lookAt(_head);
+  if (droneOn()) { // 🚁 high over the new map, sweeping down to you
+    const u = clamp(DRONE.t / DRONE.dur, 0, 1), e = u * u * (3 - 2 * u), a = cam.yaw + 0.9 + 1.6 * (1 - e);
+    _dp.set(Math.sin(a) * HALF * 0.95, HALF * 0.8 + 6, Math.cos(a) * HALF * 0.95).lerp(camera.position, e);
+    _dl.set(0, 0, 0).lerp(_head, e);
+    camera.position.copy(_dp); camera.lookAt(_dl);
+  }
 }
+const _dp = new THREE.Vector3(), _dl = new THREE.Vector3();
+const DRONE = { t: 0, dur: 0 }, hudEl = $('hud');
+const droneOn = () => DRONE.dur > 0 && DRONE.t < DRONE.dur;
+function startDrone() {
+  const my = myPlayer();
+  if (!my || (my.role === 'seeker' && !my.gh) || matchMedia('(prefers-reduced-motion: reduce)').matches) { DRONE.dur = 0; return; }
+  DRONE.t = 0; DRONE.dur = 3.8;
+  $('drLbl').textContent = `Game ${G.round} / ${CFG.GAMES}`;
+  $('drName').textContent = locLabel(G.loc);
+  $('drSub').textContent = teamMode() ? `${TEAM_ICON[G.seekTeam]} ${TEAM_NAME[G.seekTeam]} team seeks • ${TEAM_ICON[1 - G.seekTeam]} ${TEAM_NAME[1 - G.seekTeam]} team hides` : `${CFG.HIDE} seconds to hide — go!`;
+  $('drone').className = 'on';
+}
+function updateDrone(dt) {
+  if (!DRONE.dur) { if (hudEl.classList.contains('droning')) hudEl.classList.remove('droning'); return; }
+  DRONE.t += dt;
+  const el = $('drone');
+  if (DRONE.t > DRONE.dur - 0.7 && !el.classList.contains('out')) el.classList.add('out');
+  if (DRONE.t >= DRONE.dur + 0.6 || !inRound() || G.phase === 'end') { DRONE.dur = 0; el.className = ''; }
+  $('hud').classList.toggle('droning', droneOn());
+}
+addEventListener('pointerdown', () => { if (droneOn() && DRONE.t > 0.4) DRONE.t = Math.max(DRONE.t, DRONE.dur - 0.7); }, true); // tap = skip
 
 /* =========================================================
    BOTS (simulated by the host)
@@ -2674,6 +2820,7 @@ function updateBots(dt) {
   const all = [...G.players.values()];
   for (const b of all) {
     if (!b.bot) continue;
+    if (b.gh) { b.mv = 0; b.dn = 1; continue; }
     let tx = null, tz = null, speed = CFG.WALK * 0.9;
     b.think = (b.think || 0) - dt;
     if (active && b.role === 'seeker' && ph === 'seek') {
@@ -2780,7 +2927,7 @@ function createRoom() {
   G.peer = peer;
   peer.on('open', (id) => {
     G.isHost = true; G.myId = id; G.roomCode = code;
-    G.players.set(id, { id, name: myName, color: myColor, look: myLook, role: 'hider', score: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0 });
+    G.players.set(id, { id, name: myName, color: myColor, look: myLook, role: 'hider', score: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, team: 0 });
     setPhase('lobby', 0);
   });
   peer.on('connection', (conn) => {
@@ -2810,7 +2957,8 @@ function hostOnData(conn, d) {
     const name = uniqueName(String(d.n || 'Player').slice(0, 14));
     const color = COLORS.includes(d.c) ? d.c : COLORS[0];
     const look = validLook(d.lk) ? d.lk : DEFAULT_LOOK;
-    const p = { id, name, color, look, role: live ? 'seeker' : 'hider', score: 0, catches: 0, survived: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, cr: 0, seen: performance.now() };
+    const p = { id, name, color, look, role: live ? 'seeker' : 'hider', score: 0, catches: 0, survived: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, cr: 0, seen: performance.now(),
+      team: smallerTeam(), gh: live && teamMode() ? 1 : 0 }; // joined mid-game in team mode: watch until the next game
     G.players.set(id, p);
     conn.send({ t: 'welcome', id, code: G.roomCode, seed: live ? G.roundSeed : 0, loc: G.loc, ph: G.phase });
     if (live) {
@@ -2825,8 +2973,11 @@ function hostOnData(conn, d) {
       p.x = clamp(+d.x || 0, -HALF, HALF); p.y = clamp(+d.y || 0, 0, 20); p.z = clamp(+d.z || 0, -HALF, HALF);
       p.ry = +d.r || 0; p.mv = d.m ? 1 : 0; p.cr = d.c ? 1 : 0; p.seen = performance.now();
       p.dg = p.role === 'hider' && validDg(d.g) ? d.g : '';
+      p.dn = d.d && !p.dg ? 1 : 0;
     }
   } else if (d.t === 'like') hostLike(id);
+  else if (d.t === 'team') { const p = G.players.get(id); if (p && G.phase === 'lobby') { p.team = p.team ? 0 : 1; sendState(); } }
+  else if (d.t === 'skip') { if (G.phase === 'end') { G.skips.add(id); sendState(); } }
 }
 function hostDrop(id) {
   const p = G.players.get(id);
@@ -2842,15 +2993,16 @@ function setPhase(ph, t) {
   onPhaseChange(old, ph);
   sendState();
 }
+const humanCount = () => { let n = 0; for (const p of G.players.values()) if (!p.bot) n++; return n; };
 const rankSort = (a, b) => b.score - a.score || (b.catches || 0) - (a.catches || 0) || (b.survived || 0) - (a.survived || 0);
 function sendState() {
   if (!G.isHost) return;
   const pl = [];
-  for (const p of G.players.values()) pl.push([p.id, p.name, p.color, p.role, p.score, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), p.mv ? 1 : 0, p.bot ? 1 : 0, p.look || DEFAULT_LOOK, p.cr ? 1 : 0, p.catches || 0, p.survived || 0, p.dg || '']);
+  for (const p of G.players.values()) pl.push([p.id, p.name, p.color, p.role, p.score, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), p.mv ? 1 : 0, p.bot ? 1 : 0, p.look || DEFAULT_LOOK, p.cr ? 1 : 0, p.catches || 0, p.survived || 0, p.dg || '', p.dn ? 1 : 0, p.team ? 1 : 0, p.gh ? 1 : 0]);
   const ns = (G.nextSeek || []).map((id) => G.players.get(id)).filter(Boolean).map((p) => p.name);
   const nl = G.order && G.round < CFG.GAMES ? G.order[G.round] : -1;
   broadcast({ t: 's', ph: G.phase, tl: Math.round(G.timeLeft * 10) / 10, rd: G.round, win: G.win, pl,
-    sd: G.roundSeed, loc: G.loc, ns, nl, ch: G.champ, lk: [...G.likes] });
+    sd: G.roundSeed, loc: G.loc, ns, nl, ch: G.champ, lk: [...G.likes], md: G.mode, st: G.seekTeam, sk: G.skips.size, so: humanCount() });
   if (G.phase === 'lobby') renderLobby();
   if (G.phase === 'final') renderFinal();
 }
@@ -2859,7 +3011,8 @@ function startGame() {
   G.order = makeLocOrder(CFG.GAMES);
   G.matchSeed = ((Math.random() * 1e9) | 0) || 1;
   G.round = 0; G.nextSeek = []; G.champ = null; G.likes = new Set();
-  for (const p of G.players.values()) { p.score = 0; p.seekCount = 0; p.catches = 0; p.survived = 0; }
+  G.firstTeam = Math.random() < 0.5 ? 0 : 1;
+  for (const p of G.players.values()) { p.score = 0; p.seekCount = 0; p.catches = 0; p.survived = 0; p.team = p.team ? 1 : 0; }
   startRound();
 }
 // next seeker(s) = the first player(s) caught last game; otherwise whoever has been seeker the least
@@ -2879,8 +3032,13 @@ function startRound() {
   G.round++; G.win = ''; G.firstOut = [];
   G.loc = G.order[(G.round - 1) % G.order.length];
   G.roundSeed = ((G.matchSeed + G.round * 7919) | 0) || 1;
+  G.skips = new Set();
+  fadeFlash();
   buildMap(G.roundSeed, G.loc);
-  const seekers = pickSeekers(list, seekerCount(list.length));
+  // team mode: the two teams take turns — one whole team seeks, the other hides
+  G.seekTeam = (G.firstTeam + G.round - 1) % 2;
+  let seekers = teamMode() ? list.filter((p) => (p.team ? 1 : 0) === G.seekTeam) : null;
+  if (!seekers || !seekers.length || seekers.length === list.length) seekers = pickSeekers(list, seekerCount(list.length));
   G.nextSeek = [];
   const sp = {}, r = {};
   for (const p of list) {
@@ -2889,7 +3047,7 @@ function startRound() {
     if (sk) p.seekCount = (p.seekCount || 0) + 1;
     const s = sk ? spawnSeeker() : randomFreeSpot(12);
     sp[p.id] = s; r[p.id] = p.role;
-    p.x = s[0]; p.z = s[1]; p.y = 0; p.cr = 0; p.dg = '';
+    p.x = s[0]; p.z = s[1]; p.y = 0; p.cr = 0; p.dg = ''; p.gh = 0; p.dn = 0;
     if (p.bot) Object.assign(p, { vy: 0, onGround: true, tgt: null, chase: null, stuck: 0, bias: null, mem: 0, crouch: false, dgWant: '' });
   }
   broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r });
@@ -2899,9 +3057,14 @@ function startRound() {
 function endRound(win) {
   G.win = win;
   for (const p of G.players.values()) if (p.role === 'hider') { p.score += 3; p.survived = (p.survived || 0) + 1; }
-  broadcastEv(win === 'hiders' ? '🙈 Time up — Hiders win!' : '😈 Everyone caught — Seekers win!');
+  if (teamMode()) {
+    const wt = win === 'seekers' ? G.seekTeam : 1 - G.seekTeam;
+    broadcastEv(`${TEAM_ICON[wt]} ${TEAM_NAME[wt]} team wins this game! (${win === 'hiders' ? 'they stayed hidden' : 'caught everyone'})`);
+  } else broadcastEv(win === 'hiders' ? '🙈 Time up — Hiders win!' : '😈 Everyone caught — Seekers win!');
+  G.skips = new Set();
+  for (const p of G.players.values()) if (p.bot && (win === 'hiders' ? p.role === 'hider' : p.role === 'seeker' && !p.gh)) p.dn = 1; // winners dance 💃
   G.nextSeek = (G.firstOut || []).filter((id) => G.players.has(id)).slice(0, seekerCount(G.players.size));
-  if (G.round < CFG.GAMES) {
+  if (G.round < CFG.GAMES && !teamMode()) {
     if (G.nextSeek.length) broadcastEv(`😈 ${G.players.get(G.nextSeek[0]).name} was caught first → next seeker!`);
     else broadcastEv('🙈 Nobody was caught — new game, new seeker!');
   }
@@ -2923,22 +3086,23 @@ function hostLike(id) {
   sendState();
 }
 function backToLobby() {
-  for (const p of G.players.values()) { p.score = 0; p.role = 'hider'; p.catches = 0; p.survived = 0; }
+  for (const p of G.players.values()) { p.score = 0; p.role = 'hider'; p.catches = 0; p.survived = 0; p.gh = 0; p.dn = 0; }
   G.champ = null; G.likes = new Set(); G.round = 0;
   setPhase('lobby', 0);
 }
 function checkCatches() {
   const list = [...G.players.values()];
   for (const s of list) {
-    if (s.role !== 'seeker') continue;
+    if (s.role !== 'seeker' || s.gh) continue; // caught players (team mode) only watch
     for (const h of list) {
       if (h.role !== 'hider') continue;
       const dx = s.x - h.x, dz = s.z - h.z;
       if (dx * dx + dz * dz < CFG.CATCH * CFG.CATCH && Math.abs(s.y - h.y) < 1.8) {
-        h.role = 'seeker'; h.dg = ''; s.score += 1; s.catches = (s.catches || 0) + 1;
+        h.role = 'seeker'; h.dg = ''; h.dn = 0; s.score += 1; s.catches = (s.catches || 0) + 1;
+        if (teamMode()) h.gh = 1; // team mode: caught = out, watch your team as a ghost
         G.firstOut.push(h.id);
         const first = G.firstOut.length === 1;
-        broadcastEv(`🎯 ${s.name} caught ${h.name}!${first ? ' (first out → next seeker)' : ''}`);
+        broadcastEv(teamMode() ? `🎯 ${TEAM_ICON[s.team ? 1 : 0]} ${s.name} caught ${TEAM_ICON[h.team ? 1 : 0]} ${h.name}!` : `🎯 ${s.name} caught ${h.name}!${first ? ' (first out → next seeker)' : ''}`);
         if (h.id === G.myId) caughtFx();
         else if (s.id === G.myId) catchFx(h.name);
         else beep(300, 0.12, 'triangle', 0.05);
@@ -2958,6 +3122,10 @@ function hostUpdate(dt) {
       checkCatches();
       if (countRole('hider') === 0) endRound('seekers');
       else if (G.timeLeft <= 0) endRound('hiders');
+    } else if (ph === 'end' && G.timeLeft > 0.4) {
+      // everyone tapped "continue" → go on now
+      const hum = [...G.players.values()].filter((p) => !p.bot && p.id !== G.myId);
+      if (G.skips.has(G.myId) || (hum.length && hum.every((p) => G.skips.has(p.id)))) G.timeLeft = 0.4;
     } else if (ph === 'end' && G.timeLeft <= 0) {
       if (G.round >= CFG.GAMES) finishMatch(); else startRound();
     }
@@ -2976,14 +3144,15 @@ function hostUpdate(dt) {
   if (hostNetAcc >= 1 / CFG.NET_HZ) { hostNetAcc = 0; sendState(); }
 }
 let botCounter = 0;
-function addBot() {
+function addBot(team) {
   if (G.players.size >= CFG.MAX_PLAYERS) return;
+  if (team !== 0 && team !== 1) team = smallerTeam();
   const used = new Set([...G.players.values()].map((p) => p.name));
   const name = BOT_NAMES.find((n) => !used.has(n)) || uniqueName('Bot');
   const usedC = new Set([...G.players.values()].map((p) => p.color));
   const color = COLORS.find((c) => !usedC.has(c)) || COLORS[(Math.random() * COLORS.length) | 0];
   const id = 'bot-' + (++botCounter);
-  G.players.set(id, { id, name, color, look: randomLook(), role: 'hider', score: 0, catches: 0, survived: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, cr: 0, bot: true, vy: 0, onGround: true });
+  G.players.set(id, { id, name, color, look: randomLook(), role: 'hider', score: 0, catches: 0, survived: 0, x: 0, y: 0, z: 0, ry: 0, mv: 0, cr: 0, bot: true, vy: 0, onGround: true, team });
   sendState();
 }
 function removeBot() {
@@ -3031,8 +3200,8 @@ function clientOnData(d) {
       break;
     }
     case 'round': {
-      G.round = d.rd; G.loc = d.loc | 0;
-      if (d.sd) buildMap(d.sd, d.loc);
+      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false;
+      if (d.sd) { fadeFlash(); buildMap(d.sd, d.loc); }
       for (const id in d.r || {}) { const p = G.players.get(id); if (p) p.role = d.r[id]; }
       if (d.sp && d.sp[G.myId]) teleport(d.sp[G.myId]);
       break;
@@ -3046,16 +3215,17 @@ function applyState(d) {
   G.timeLeft = d.tl; G.round = d.rd; G.win = d.win;
   G.loc = d.loc | 0; G.nextNames = d.ns || []; G.nextLoc = d.nl == null ? -1 : d.nl;
   G.champ = d.ch || null; G.likes = new Set(d.lk || []);
+  G.mode = d.md === 'team' ? 'team' : 'solo'; G.seekTeam = d.st ? 1 : 0; G.skipN = d.sk | 0; G.skipOf = d.so | 0;
   if (d.sd && d.ph !== 'lobby' && d.ph !== 'final') buildMap(d.sd, d.loc);
   const seen = new Set();
   for (const a of d.pl) {
-    const [id, name, color, role, score, x, y, z, ry, mv, bot, look, cr, catches, survived, dg] = a;
+    const [id, name, color, role, score, x, y, z, ry, mv, bot, look, cr, catches, survived, dg, dn, team, gh] = a;
     seen.add(id);
     let p = G.players.get(id);
     if (!p) { p = { id }; G.players.set(id, p); }
     const oldRole = p.role, oldScore = p.score;
-    Object.assign(p, { name, color, role, score, bot: !!bot, look: validLook(look) ? look : DEFAULT_LOOK, catches, survived });
-    if (id !== G.myId) Object.assign(p, { x, y, z, ry, mv, cr, dg: validDg(dg) ? dg : '' });
+    Object.assign(p, { name, color, role, score, bot: !!bot, look: validLook(look) ? look : DEFAULT_LOOK, catches, survived, team: team ? 1 : 0, gh: gh ? 1 : 0 });
+    if (id !== G.myId) Object.assign(p, { x, y, z, ry, mv, cr, dg: validDg(dg) ? dg : '', dn: dn ? 1 : 0 });
     else if (G.phase === 'seek' && d.ph === 'seek') {
       if (oldRole === 'hider' && role === 'seeker') caughtFx();
       else if (oldScore != null && score > oldScore) catchFx();
@@ -3069,7 +3239,7 @@ function applyState(d) {
 let clientNetAcc = 0;
 function sendPos() {
   if (G.conn && G.conn.open) {
-    try { G.conn.send({ t: 'p', x: r2(me.x), y: r2(me.y), z: r2(me.z), r: r2(me.ry), m: me.mv, c: me.crouch ? 1 : 0, g: me.dg }); } catch (e) {}
+    try { G.conn.send({ t: 'p', x: r2(me.x), y: r2(me.y), z: r2(me.z), r: r2(me.ry), m: me.mv, c: me.crouch ? 1 : 0, g: me.dg, d: me.dance ? 1 : 0 }); } catch (e) {}
   }
 }
 function clientNet(dt) {
@@ -3109,7 +3279,7 @@ function onPhaseChange(old, ph) {
   $('hud').classList.toggle('hidden', !game);
   $('touch').classList.toggle('hidden', !(game && isTouch));
   $('finalScr').classList.toggle('hidden', ph !== 'final');
-  if (ph === 'final') { G.likedLocal = false; finalSig = ''; lastLikes = -1; mountPreview($('champPv')); renderFinal(); }
+  if (ph === 'final') { G.likedLocal = false; finalSig = ''; lastLikes = -1; mountPreview($('champPv')); renderFinal(); fadeFlash(); G.quietUntil = performance.now() + 7000; celebrate(true); }
   else if (old === 'final') { pv.who = null; mountPreview($('menuPv')); }
   if (!game) resetTouch();
   if (game && rulesThen === null) $('rules').classList.add('hidden');
@@ -3126,32 +3296,74 @@ function onPhaseChange(old, ph) {
     toast(role === 'seeker' ? '😈 GO! Catch them all!' : '⚠️ The seeker is coming!', '#ffcc33');
     beep(880, 0.25, 'square', 0.05);
   } else if (ph === 'end') {
-    beep(G.win === 'hiders' ? 660 : 330, 0.4);
+    G.mySkip = false;
+    celebrate(false); // 🎆 music stops, fireworks!
   }
+  if (ph === 'hide') startDrone();
+  if (ph === 'lobby' && (old === 'final' || inRoundPh(old))) fadeFlash();
   if (ph === 'lobby') renderLobby();
 }
 let lobbySig = '';
 function renderLobby() {
-  const list = [...G.players.values()];
-  const sig = G.roomCode + '|' + G.isHost + '|' + list.map((p) => p.id + p.name + p.color + p.look).join(',');
+  const list = [...G.players.values()], team = teamMode();
+  const sig = [G.roomCode, G.isHost, G.mode, G.myId, list.map((p) => p.id + p.name + p.color + p.look + (p.team ? 1 : 0)).join(',')].join('|');
   if (sig === lobbySig) return;
   lobbySig = sig;
   $('lobbyCode').textContent = G.roomCode;
   $('pCount').textContent = list.length;
   const hostId = CFG.PREFIX + G.roomCode;
-  $('plist').innerHTML = list.map((p) => {
+  for (const b of $('modeSeg').children) { b.classList.toggle('sel', b.dataset.m === G.mode); b.disabled = !G.isHost && b.dataset.m !== G.mode; }
+  const row = (p) => {
     const tags = [];
     if (p.id === hostId) tags.push('host');
     if (p.id === G.myId) tags.push('you');
     if (p.bot) tags.push('bot');
     const ic = p.bot ? '🤖' : (p.look || 'm')[0] === 'f' ? '👧' : '👦';
-    return `<li><span class="dot" style="background:${esc(p.color)}"></span>${ic}<span class="nm">${esc(p.name)}</span><span class="tag">${tags.join(' • ')}</span></li>`;
+    const sw = team && (G.isHost || p.id === G.myId) ? `<button class="swapB" data-sw="${esc(p.id)}" title="Move to the other team">⇄</button>` : '';
+    return `<li><span class="dot" style="background:${esc(p.color)}"></span>${ic}<span class="nm">${esc(p.name)}</span><span class="tag">${tags.join(' • ')}</span>${sw}</li>`;
+  };
+  $('plist').classList.toggle('hidden', team);
+  $('teamsBox').classList.toggle('hidden', !team);
+  if (!team) $('plist').innerHTML = list.map(row).join('');
+  else $('teamsBox').innerHTML = [0, 1].map((t) => {
+    const mem = list.filter((p) => (p.team ? 1 : 0) === t);
+    return `<div class="team t${t}b"><h4>${TEAM_ICON[t]} ${TEAM_NAME[t].toUpperCase()} <small>${mem.length}</small>` +
+      (G.isHost && list.length < CFG.MAX_PLAYERS ? `<button class="addB" data-ab="${t}">+ 🤖 Bot</button>` : '') + `</h4>` +
+      `<ul class="plist">${mem.map(row).join('') || '<li class="empty">Empty — tap ⇄ to swap in</li>'}</ul></div>`;
   }).join('');
   $('hostCtrls').classList.toggle('hidden', !G.isHost);
   $('waitMsg').classList.toggle('hidden', G.isHost);
-  $('startBtn').disabled = list.length < 2;
-  $('startBtn').textContent = list.length < 2 ? 'Need 2+ players (add a bot to test)' : '▶ Start Game';
+  $('addBot').classList.toggle('hidden', team);
+  $('shuffleBtn').classList.toggle('hidden', !team);
+  const n0 = list.filter((p) => !p.team).length, n1 = list.length - n0;
+  const ok = list.length >= 2 && (!team || (n0 > 0 && n1 > 0));
+  $('startBtn').disabled = !ok;
+  $('startBtn').textContent = list.length < 2 ? 'Need 2+ players (add a bot to test)' : !ok ? 'Each team needs a player' : team ? '▶ Start Team Game' : '▶ Start Game';
 }
+$('modeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-m]');
+  if (!b || !G.isHost || G.phase !== 'lobby') return;
+  G.mode = b.dataset.m === 'team' ? 'team' : 'solo';
+  const list = [...G.players.values()];
+  if (teamMode() && list.length > 1 && list.every((p) => (p.team ? 1 : 0) === (list[0].team ? 1 : 0))) shuffleTeams(); // everyone on one side → split them
+  lobbySig = ''; sendState();
+});
+function shuffleTeams() {
+  const list = [...G.players.values()];
+  for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; }
+  list.forEach((p, i) => { p.team = i % 2; });
+}
+$('shuffleBtn').onclick = () => { if (!G.isHost) return; shuffleTeams(); lobbySig = ''; sendState(); };
+$('lobby').addEventListener('click', (e) => {
+  const sw = e.target.closest('[data-sw]'), ab = e.target.closest('[data-ab]');
+  if (sw) {
+    const p = G.players.get(sw.dataset.sw);
+    if (!p) return;
+    if (G.isHost) { p.team = p.team ? 0 : 1; lobbySig = ''; sendState(); }
+    else if (p.id === G.myId && G.conn && G.conn.open) G.conn.send({ t: 'team' });
+    beep(620, 0.06, 'triangle', 0.04);
+  } else if (ab && G.isHost) addBot(+ab.dataset.ab);
+});
 const feedEl = $('feed');
 const shownAt = new Map();
 function seenRecently(key, ms) {
@@ -3176,7 +3388,7 @@ function toast(m, color = '#fff') {
   clearTimeout(toastT);
   toastT = setTimeout(() => { t.classList.remove('on'); }, 2600);
 }
-function caughtFx() { toast('😵 Caught! Now YOU are a seeker 😈', '#ff6b6b'); beep(200, 0.35, 'sawtooth', 0.06); }
+function caughtFx() { toast(teamMode() ? '👻 Caught! You are out — watch your team' : '😵 Caught! Now YOU are a seeker 😈', '#ff6b6b'); beep(200, 0.35, 'sawtooth', 0.06); }
 function catchFx(name) { toast('🎯 Caught ' + (name || 'one') + '! +1', '#ffcc33'); beep(990, 0.15, 'square', 0.05); }
 
 let actx = null;
@@ -3221,9 +3433,9 @@ function musInit() {
   const master = actx.createGain(); master.gain.value = MUS_LITE ? 1.0 : 1.3; // not over 0 dB = no distortion
   comp.connect(master).connect(actx.destination);
   // two songs, each on its own volume knob so they can cross-fade: home page + in game
-  MUS.mode = inRound() ? 'game' : 'menu';
+  MUS.mode = musWanted();
   MUS.buses = {};
-  for (const m of ['menu', 'game']) { const g = actx.createGain(); g.gain.value = m === MUS.mode ? 1 : 0; g.connect(comp); MUS.buses[m] = g; }
+  for (const m of ['menu', 'game', 'quiet']) { const g = actx.createGain(); g.gain.value = m === MUS.mode ? 1 : 0; g.connect(comp); MUS.buses[m] = g; }
   MUS.bus = MUS.buses[MUS.mode];
   MUS.bpm = MUS.mode === 'menu' ? HOME_BPM : 70;
   // echo / haunted-hall reverb
@@ -3324,6 +3536,10 @@ function musTick(t, v) {
   src.connect(f).connect(g); musOut(g, false); src.start(t);
 }
 // music always plays: (re)start the audio engine on any tap / key / click if the browser paused it
+function musWanted() {
+  if (G.phase === 'end' || (G.phase === 'final' && performance.now() < G.quietUntil)) return 'quiet';
+  return inRound() ? 'game' : 'menu';
+}
 function musWake() {
   try {
     getCtx();
@@ -3343,8 +3559,9 @@ function musSchedule() {
   if (!MUS.bus) musInit();
   const now = actx.currentTime, dt = Math.min(0.5, now - (MUS.last || now)), near = MUS.near;
   MUS.last = now;
-  const mode = inRound() ? 'game' : 'menu'; // home page / lobby / settings = home song, playing = ghost song
+  const mode = musWanted(); // home page / lobby / settings = home song, playing = ghost song, winner = silence + fireworks
   if (mode !== MUS.mode) musSwitch(mode, now);
+  if (mode === 'quiet') { MUS.next = now + 0.05; return; }
   const target = mode === 'menu' ? HOME_BPM : 70 + 85 * near; // game: 70 bpm creepy-slow -> 155 bpm panic
   MUS.bpm += (target - MUS.bpm) * Math.min(1, dt * (target > MUS.bpm ? 4 : 1.5));
   if (MUS.next < now - 0.2) MUS.next = now + 0.05; // tab was in background: carry on from now
@@ -3369,6 +3586,78 @@ function musSchedule() {
   }
 }
 setInterval(musSchedule, 80);
+
+
+/* ---------- 🎆 winner celebration: fireworks you can see and hear ---------- */
+const FX = { cv: $('fx'), g: null, parts: [], w: 0, h: 0 };
+let fxNoise = null;
+function noiseBurst(t, d, type, f, v) {
+  if (!fxNoise) {
+    fxNoise = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const ch = fxNoise.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  const src = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = fxNoise; fl.type = type; fl.frequency.value = f;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  src.connect(fl).connect(g).connect(actx.destination);
+  src.start(t, Math.random() * 0.4, d + 0.05);
+}
+function fwSound(delay) {
+  try {
+    getCtx();
+    if (actx.state !== 'running') return;
+    const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(600, t); o.frequency.exponentialRampToValueAtTime(1800, t + 0.45); // whistle up
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.55);
+    const tb = t + 0.5;                                                     // BOOM
+    noiseBurst(tb, 0.8, 'lowpass', 700, 0.8);
+    const k = actx.createOscillator(), kg = actx.createGain();
+    k.frequency.setValueAtTime(120, tb); k.frequency.exponentialRampToValueAtTime(32, tb + 0.45);
+    kg.gain.setValueAtTime(0.5, tb); kg.gain.exponentialRampToValueAtTime(0.0001, tb + 0.5);
+    k.connect(kg).connect(actx.destination); k.start(tb); k.stop(tb + 0.55);
+    for (let i = 0; i < (isTouch ? 10 : 16); i++) noiseBurst(tb + 0.2 + Math.random() * 0.9, 0.035, 'highpass', 2800, 0.22); // crackle
+  } catch (e) {}
+}
+function firework() {
+  const W = innerWidth, H = innerHeight, x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.33);
+  const hue = Math.random() * 360, n = isTouch ? 44 : 70;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.5;
+    FX.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, h: hue + Math.random() * 50 - 25 });
+  }
+}
+function celebrate(big) {
+  const n = big ? 11 : 6;
+  for (let i = 0; i < n; i++) {
+    const d = i * (big ? 0.5 : 0.55) + Math.random() * 0.2;
+    fwSound(d);
+    setTimeout(firework, (d + 0.5) * 1000); // the burst lands with the boom
+  }
+}
+function drawFx(dt) {
+  if (!FX.parts.length && !FX.on) return;
+  if (!FX.g) FX.g = FX.cv.getContext('2d');
+  if (FX.w !== innerWidth || FX.h !== innerHeight) { FX.w = FX.cv.width = innerWidth; FX.h = FX.cv.height = innerHeight; }
+  const g = FX.g, k = dt * 60;
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 0, FX.w, FX.h);
+  g.globalCompositeOperation = 'source-over';
+  FX.parts = FX.parts.filter((q) => (q.life -= dt * 0.75) > 0);
+  for (const q of FX.parts) {
+    q.vx *= 0.985; q.vy = q.vy * 0.985 + 0.05 * k; q.x += q.vx * k; q.y += q.vy * k;
+    g.fillStyle = `hsla(${q.h},100%,${50 + 15 * q.life}%,${Math.min(1, q.life * 1.3)})`;
+    g.beginPath(); g.arc(q.x, q.y, 1.2 + 1.8 * q.life, 0, 7); g.fill();
+  }
+  FX.on = FX.parts.length > 0;
+  if (!FX.on) g.clearRect(0, 0, FX.w, FX.h);
+}
+// smooth page change: a quick black cover that fades away (hides the map loading)
+function fadeFlash() {
+  const f = $('fade');
+  f.classList.add('on'); void f.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+}
 
 let hudAcc = 0, lastSec = -1;
 const dangerEl = $('danger'), stamEl = $('stamina').firstElementChild;
@@ -3406,8 +3695,9 @@ function updateHud(dt) {
   if (!inRound() || !my) { $('blind').classList.add('hidden'); $('endScr').classList.add('hidden'); return; }
   const seeker = my.role === 'seeker';
   const rb = $('roleBadge');
-  rb.textContent = seeker ? '😈 SEEKER' : '🙈 HIDER';
+  rb.textContent = my.gh ? '👻 CAUGHT' : (teamMode() ? TEAM_ICON[my.team ? 1 : 0] + ' ' : '') + (seeker ? '😈 SEEKER' : '🙈 HIDER');
   rb.className = seeker ? 'role-seeker' : 'role-hider';
+  $('danceBtn').classList.toggle('on', !!me.dance);
   $('roomInfo').textContent = `Room ${G.roomCode} • Game ${G.round}/${CFG.GAMES} • ${locLabel(G.loc)}`;
   $('blindLoc').textContent = `📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}`;
   const sec = Math.max(0, Math.ceil(G.timeLeft));
@@ -3417,7 +3707,9 @@ function updateHud(dt) {
   if (G.phase === 'seek' && sec !== lastSec && sec <= 10 && sec > 0) beep(700, 0.05, 'triangle', 0.04);
   lastSec = sec;
   $('phaseLbl').textContent = { hide: '🙈 Hide time', seek: '😈 Seek time', end: 'Round over' }[G.phase];
-  $('counts').textContent = `🙈 ${countRole('hider')} hiding • 😈 ${countRole('seeker')} seeking • 📍 ${locLabel(G.loc)}`;
+  const tt = teamMode() ? teamTotals() : null;
+  $('counts').textContent = tt ? `🔴 Red ${tt[0]} — 🔵 Blue ${tt[1]} • ${TEAM_ICON[G.seekTeam]} seeks • 🙈 ${countRole('hider')} left`
+    : `🙈 ${countRole('hider')} hiding • 😈 ${countRole('seeker')} seeking • 📍 ${locLabel(G.loc)}`;
   const sorted = [...G.players.values()].sort(rankSort);
   let shown = sorted;
   if (isTouch && innerHeight < 540 && sorted.length > 5) { // keep the corner small on phones: top 4 + you
@@ -3425,7 +3717,7 @@ function updateHud(dt) {
     if (my && !shown.includes(my)) shown.push(my);
   }
   $('score').innerHTML = shown.map((p) =>
-    `<div class="s${p.id === G.myId ? ' me' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${p.role === 'seeker' ? '😈' : '🙈'}<span class="nm">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+    `<div class="s${p.id === G.myId ? ' me' : ''}"><span class="dot" style="background:${esc(p.color)}"></span>${tt ? TEAM_ICON[p.team ? 1 : 0] : ''}${p.gh ? '👻' : p.role === 'seeker' ? '😈' : '🙈'}<span class="nm">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
   $('blind').classList.toggle('hidden', !(seeker && G.phase === 'hide'));
   $('blindT').textContent = sec;
   $('lockHint').classList.toggle('hidden', isTouch || !!document.pointerLockElement || G.phase === 'end');
@@ -3433,8 +3725,13 @@ function updateHud(dt) {
   $('endScr').classList.toggle('hidden', !end);
   $('hud').classList.toggle('ended', end);
   if (end) {
-    $('endTitle').textContent = G.win === 'hiders' ? '🙈 Hiders Win!' : '😈 Seekers Win!';
-    $('endSub').textContent = !seeker ? 'You survived! +3 points 🎉' : (G.win === 'seekers' ? 'Great hunting! 😈' : 'They escaped this time…');
+    const wt = G.win === 'seekers' ? G.seekTeam : 1 - G.seekTeam;
+    $('endTitle').textContent = tt ? `${TEAM_ICON[wt]} ${TEAM_NAME[wt]} Team Wins!` : G.win === 'hiders' ? '🙈 Hiders Win!' : '😈 Seekers Win!';
+    $('endTeams').classList.toggle('hidden', !tt);
+    if (tt) $('endTeams').innerHTML = [0, 1].map((t) => `<span class="t${t}${tt[t] > tt[1 - t] ? ' lead' : ''}">${TEAM_ICON[t]} ${TEAM_NAME[t]} ${tt[t]}</span>`).join('');
+    const skipped = G.mySkip || G.skips.has(G.myId);
+    $('endTap').textContent = G.isHost ? 'Tap anywhere to continue ›' : skipped ? `✓ Ready — waiting for everyone (${G.skipN}/${Math.max(1, G.skipOf - 1)})` : 'Tap when you are ready ›';
+    $('endSub').textContent = my.gh ? 'You were caught this game 👻' : !seeker ? 'You survived! +3 points 🎉' : (G.win === 'seekers' ? 'Great hunting! 😈' : 'They escaped this time…');
     $('endList').innerHTML = sorted.map((p, i) =>
       `<li><b>#${i + 1}</b><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}<span class="tag" style="font-size:14px;color:#ffcc33">${p.score} pts</span></li>`).join('');
     if (G.round >= CFG.GAMES) $('endNext').textContent = `🏆 That was the last game! Winner in ${sec}s…`;
@@ -3442,11 +3739,17 @@ function updateHud(dt) {
       const nl = G.isHost ? (G.order ? G.order[G.round] : -1) : G.nextLoc;
       const ns = G.isHost ? (G.nextSeek || []).map((id) => G.players.get(id)).filter(Boolean).map((p) => p.name) : G.nextNames;
       $('endNext').innerHTML = `Next: <b>Game ${G.round + 1}/${CFG.GAMES}</b> at <b>${esc(locLabel(nl))}</b> in ${sec}s<br>` +
-        (ns.length ? `😈 Next seeker: <b>${esc(ns.join(' & '))}</b> (caught first)` : '😈 Nobody was caught — a new seeker will be picked');
+        (tt ? `${TEAM_ICON[1 - G.seekTeam]} <b>${TEAM_NAME[1 - G.seekTeam]} team</b> seeks next — ${TEAM_ICON[G.seekTeam]} ${TEAM_NAME[G.seekTeam]} hides` : ns.length ? `😈 Next seeker: <b>${esc(ns.join(' & '))}</b> (caught first)` : '😈 Nobody was caught — a new seeker will be picked');
     }
   }
 }
 
+$('endScr').addEventListener('click', () => {
+  if (G.phase !== 'end') return;
+  if (G.isHost) { G.skips.add(G.myId); if (G.timeLeft > 0.4) G.timeLeft = 0.4; }
+  else if (!G.mySkip && G.conn && G.conn.open) { G.mySkip = true; G.conn.send({ t: 'skip' }); }
+  beep(660, 0.06, 'triangle', 0.04);
+});
 /* ---------- menu ---------- */
 function saveProfile() {
   myName = $('nameIn').value.trim().slice(0, 14) || 'Player' + ((Math.random() * 90 + 10) | 0);
@@ -3489,7 +3792,9 @@ function renderAvatarOpts() {
       `<label>🕶 Sunglasses</label>${chips(GLASS_NAMES, 7)}`,
     game: `<label>😎 Your name</label><input id="setName" maxlength="14" placeholder="Enter your name" value="${esc($('nameIn').value)}" />` +
       `<label>👆 Look-around speed</label><div class="setRow"><input type="range" id="sensIn" min="0.4" max="2.5" step="0.1" value="${SENS}"><span id="sensVal">${SENS.toFixed(1)}x</span></div>` +
-      `<label>📜 Rules</label><button class="sec" id="setRules" style="width:100%">📜 Show the game rules</button>`
+      `<label>🕹 Touch buttons</label><button class="sec" id="setBtns" style="width:100%">✋ Move &amp; resize the buttons</button>` +
+      `<label>📜 Rules</label><button class="sec" id="setRules" style="width:100%">📜 Show the game rules</button>` +
+      `<div class="lobbyCredit" style="margin-top:16px">Developed by <b>ASHWIN D</b></div>`
   };
   $('avOpts').innerHTML = tabs[avTab];
   for (const b of $('avTabs').children) b.classList.toggle('sel', b.dataset.tab === avTab);
@@ -3506,6 +3811,7 @@ $('avOpts').addEventListener('input', (e) => {
 });
 $('avOpts').addEventListener('click', (e) => {
   if (e.target.id === 'setRules') { showRules(); return; }
+  if (e.target.id === 'setBtns') { openBtnEdit(); return; }
   const el = e.target.closest('[data-s]');
   if (!el) return;
   const d = el.dataset;
@@ -3560,6 +3866,8 @@ function renderRules() {
     r('🗺', `<b>${CFG.GAMES} games</b> in ${LOCS.length} places. The first player caught is the next seeker. Most points wins 👑`) +
     r('🎭', `<b>Disguise</b>: stand next to an object (chair, box, vase, barrel…) and ${isTouch ? 'tap <b>🎭</b>' : 'press <b>E</b>'} to turn into it. Stay still — a moving object looks suspicious!`) +
     r('👻', 'Red screen edges + <b>faster ghost music</b> = a seeker is close. Run!') +
+    r('👥', '<b>Teams</b> (host picks it in the room): 🔴 Red vs 🔵 Blue take turns — one team seeks, the other hides. Caught = out until the next game. Tap <b>⇄</b> to swap teams.') +
+    r('💃', `${isTouch ? 'Tap <b>💃</b>' : 'Press <b>B</b>'} to <b>dance</b> any time. Moving stops it.`) +
     '<div class="rulesSec">Controls</div>' + ctl;
 }
 function showRules(then) {
@@ -3740,6 +4048,7 @@ addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyC' && !e.repeat && inRound()) crouchOn = !crouchOn;
   if (e.code === 'KeyE' && !e.repeat && inRound()) toggleDisguise();
+  if (e.code === 'KeyB' && !e.repeat && inRound()) toggleDance();
   keys[e.code] = true;
   if (inRound() && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
@@ -3758,14 +4067,15 @@ addEventListener('wheel', (e) => { if (inRound()) cam.dist = clamp(cam.dist + Ma
 const joyEl = $('joy'), knob = $('joyKnob'), joyZone = $('joyZone');
 function moveJoy(t) {
   let dx = t.clientX - joy.cx, dy = t.clientY - joy.cy;
-  const m = Math.hypot(dx, dy), max = 50;
+  const js = (BTNS.joy && BTNS.joy.s) || 1, m = Math.hypot(dx, dy), max = 50 * js;
   if (m > max) { dx *= max / m; dy *= max / m; }
-  knob.style.transform = `translate(${dx}px,${dy}px)`;
+  knob.style.transform = `translate(${dx / js}px,${dy / js}px)`;
   joy.x = dx / max; joy.y = dy / max;
 }
 function releaseJoy() {
   joy.id = null; joy.x = joy.y = 0; knob.style.transform = '';
   joyEl.style.left = joyEl.style.top = joyEl.style.bottom = '';
+  applyBtn('joy');
   joyEl.classList.remove('active');
 }
 joyZone.addEventListener('touchstart', (e) => {
@@ -3773,8 +4083,8 @@ joyZone.addEventListener('touchstart', (e) => {
   if (joy.id !== null) return;
   const t = e.changedTouches[0];
   // the joystick appears right under your thumb
-  const half = joyEl.offsetWidth / 2;
-  joyEl.style.left = (t.clientX - half) + 'px'; joyEl.style.top = (t.clientY - half) + 'px'; joyEl.style.bottom = 'auto';
+  const half = joyEl.offsetWidth / 2, cst = !!BTNS.joy; // custom joystick is centred on its point
+  joyEl.style.left = (t.clientX - (cst ? 0 : half)) + 'px'; joyEl.style.top = (t.clientY - (cst ? 0 : half)) + 'px'; joyEl.style.bottom = 'auto';
   joyEl.classList.add('active');
   joy.id = t.identifier; joy.cx = t.clientX; joy.cy = t.clientY;
   moveJoy(t);
@@ -3800,7 +4110,7 @@ const touchEnd = (e) => {
 };
 addEventListener('touchend', touchEnd);
 addEventListener('touchcancel', touchEnd);
-const tapBtn = (el, fn) => el.addEventListener('touchstart', (e) => { e.preventDefault(); fn(true); }, { passive: false });
+const tapBtn = (el, fn) => el.addEventListener('touchstart', (e) => { e.preventDefault(); if (!editing) fn(true); }, { passive: false });
 // JUMP: press = jump
 tapBtn($('jumpBtn'), () => { touchJump = true; $('jumpBtn').classList.add('on'); });
 for (const ev of ['touchend', 'touchcancel']) $('jumpBtn').addEventListener(ev, () => { touchJump = false; $('jumpBtn').classList.remove('on'); });
@@ -3820,10 +4130,19 @@ function toggleDisguise() {
   beep(700, 0.1, 'triangle', 0.05); setTimeout(() => beep(980, 0.12, 'triangle', 0.05), 90);
 }
 tapBtn($('dgBtn'), toggleDisguise);
+// DANCE: tap on / off (walking stops it)
+function toggleDance() {
+  if (!inRound() || !myPlayer()) return;
+  if (me.dg) { toast('🎭 Objects can\'t dance — undo the disguise first', '#fff'); return; }
+  me.dance = !me.dance;
+  if (me.dance) { toast('💃 Dance! (moving stops it)', '#ff9ad5'); beep(784, 0.07, 'triangle', 0.04); setTimeout(() => beep(988, 0.07, 'triangle', 0.04), 110); }
+}
+tapBtn($('danceBtn'), toggleDance);
 function resetTouch() {
   releaseJoy(); look.id = null;
   touchRun = touchJump = crouchOn = false;
-  for (const b of ['runBtn', 'jumpBtn', 'crouchBtn', 'dgBtn']) $(b).classList.remove('on');
+  for (const b of ['runBtn', 'jumpBtn', 'crouchBtn', 'dgBtn', 'danceBtn']) $(b).classList.remove('on');
+  me.dance = false;
 }
 let lastCrUi = null;
 function setCrouchUi(v) {
@@ -3834,15 +4153,83 @@ function setCrouchUi(v) {
 }
 if (isTouch) $('help').classList.add('hidden');
 
+/* ---------- ✋ move & resize the touch buttons (saved on this phone) ---------- */
+const BTN_IDS = ['joy', 'jumpBtn', 'crouchBtn', 'runBtn', 'dgBtn', 'danceBtn'];
+const BTN_NAMES = { joy: 'JOYSTICK', jumpBtn: 'JUMP', crouchBtn: 'CROUCH', runBtn: 'RUN', dgBtn: 'DISGUISE', danceBtn: 'DANCE' };
+let BTNS = {};
+try { BTNS = JSON.parse(localStorage.getItem('hs3d-btns') || '{}') || {}; } catch (e) { BTNS = {}; }
+let editing = false, beSel = null, beDrag = null, beTouchHidden = false;
+function applyBtn(id) {
+  const el = $(id), c = BTNS[id];
+  if (!c) { el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = ''; return; }
+  el.style.left = (c.x * 100) + '%'; el.style.top = (c.y * 100) + '%'; el.style.right = el.style.bottom = 'auto';
+  el.style.transform = `translate(-50%,-50%) scale(${c.s || 1})`;
+}
+const applyBtns = () => BTN_IDS.forEach(applyBtn);
+function btnCentre(id) {
+  if (BTNS[id]) return BTNS[id];
+  const r = $(id).getBoundingClientRect();
+  return { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: 1 };
+}
+function selectBtn(id) {
+  if (beSel) $(beSel).classList.remove('sel');
+  beSel = id; $(id).classList.add('sel');
+  const sc = (BTNS[id] && BTNS[id].s) || 1;
+  $('beName').textContent = BTN_NAMES[id]; $('beSize').value = sc; $('beVal').textContent = Math.round(sc * 100) + '%';
+}
+function openBtnEdit() {
+  editing = true; document.body.classList.add('editing');
+  beTouchHidden = $('touch').classList.contains('hidden'); $('touch').classList.remove('hidden');
+  releaseJoy(); selectBtn(beSel || 'jumpBtn');
+}
+function closeBtnEdit() {
+  editing = false; document.body.classList.remove('editing');
+  if (beSel) $(beSel).classList.remove('sel');
+  if (beTouchHidden) $('touch').classList.add('hidden');
+  localStorage.setItem('hs3d-btns', JSON.stringify(BTNS));
+  toast('✅ Buttons saved', '#7CFC9A');
+}
+for (const id of BTN_IDS) {
+  const el = $(id);
+  el.addEventListener('pointerdown', (e) => {
+    if (!editing) return;
+    e.preventDefault(); e.stopPropagation();
+    selectBtn(id); beDrag = { id, pid: e.pointerId };
+    try { el.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!editing || !beDrag || beDrag.id !== id || beDrag.pid !== e.pointerId) return;
+    const c = btnCentre(id);
+    BTNS[id] = { x: clamp(e.clientX / innerWidth, 0.04, 0.96), y: clamp(e.clientY / innerHeight, 0.08, 0.94), s: c.s || 1 };
+    applyBtn(id);
+  });
+  const up = () => { beDrag = null; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+$('beSize').addEventListener('input', (e) => {
+  if (!beSel) return;
+  const c = btnCentre(beSel);
+  BTNS[beSel] = { x: c.x, y: c.y, s: +e.target.value };
+  $('beVal').textContent = Math.round(+e.target.value * 100) + '%';
+  applyBtn(beSel);
+});
+$('beReset').onclick = () => { BTNS = {}; applyBtns(); localStorage.removeItem('hs3d-btns'); if (beSel) selectBtn(beSel); };
+$('beDone').onclick = closeBtnEdit;
+applyBtns();
+
+
 /* ---------- final screen: champion + likes ---------- */
 let finalSig = '', lastLikes = -1;
 function renderFinal() {
   const ch = G.champ;
   const list = [...G.players.values()].sort(rankSort);
   const liked = G.likes.has(G.myId) || G.likedLocal;
-  const sig = JSON.stringify([ch, [...G.likes], list.map((p) => p.id + ':' + p.score), G.isHost, liked]);
+  const sig = JSON.stringify([ch, [...G.likes], list.map((p) => p.id + ':' + p.score + ':' + (p.team ? 1 : 0)), G.isHost, liked, G.mode]);
   if (sig === finalSig) return;
   finalSig = sig;
+  const ft = $('finalTeams');
+  ft.classList.toggle('hidden', !teamMode());
+  if (teamMode()) { const t = teamTotals(); ft.textContent = t[0] === t[1] ? `🤝 It's a draw! ${t[0]} – ${t[1]}` : `${TEAM_ICON[t[1] > t[0] ? 1 : 0]} ${TEAM_NAME[t[1] > t[0] ? 1 : 0].toUpperCase()} TEAM WINS  ${Math.max(...t)} – ${Math.min(...t)}`; }
   if (ch) {
     pv.who = { color: ch[2], look: ch[3] };
     $('champName').textContent = '👑 ' + ch[1];
@@ -3898,8 +4285,10 @@ function loop() {
     clientNet(dt);
     if (inRound()) G.timeLeft = Math.max(0, G.timeLeft - dt);
   }
+  updateDrone(dt);
   updateAvatars(dt);
   updateCamera();
+  drawFx(dt);
   updateHud(dt);
   if (inRound() || menuEl.classList.contains('hidden')) renderer.render(scene, camera); // the front page covers the 3D world: skip it
   if (!inRound()) renderPreview(dt);
