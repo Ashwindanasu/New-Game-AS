@@ -3608,7 +3608,7 @@ function musSwitch(mode, now) {
   MUS.bpm = mode === 'menu' ? HOME_BPM : 70;
 }
 /* ---------- HOME PAGE song: bright, playful "adventure" tune (C major) ---------- */
-const HOME_BPM = 104;
+const HOME_BPM = 118;
 const HOME_MEL = [ // semitones from C5, 4 bars x 16 steps
   7, null, 9, null, 12, null, 9, null, 7, null, 4, null, 7, null, null, null,
   9, null, 7, null, 4, null, 2, null, 4, null, null, null, 0, null, null, null,
@@ -3616,16 +3616,38 @@ const HOME_MEL = [ // semitones from C5, 4 bars x 16 steps
   14, null, 12, null, 11, null, 7, null, 2, null, 4, null, 7, null, null, 4];
 const HOME_CHORDS = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]]; // C  Am  F  G   (from C4)
 const HOME_BASS = [0, -3, 5, 7];                                       // roots (from C2)
+// HOME PAGE song = a happy, bouncy "party" theme with real drums — nothing like the slow, spooky ghost song you hear while playing
+function musSnare(t, v) {
+  if (!MUS.snN) {
+    MUS.snN = actx.createBuffer(1, actx.sampleRate * 0.25, actx.sampleRate);
+    const ch = MUS.snN.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = MUS.snN; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.7;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+  src.connect(f).connect(g); musOut(g, false); src.start(t);
+  const b = musTone(210, t, 0.09, 'triangle', v * 0.6, false, 0.002); b.frequency.exponentialRampToValueAtTime(140, t + 0.08); // snare body
+}
 function homeStep(t, s, sp) {
   const bar = (s / 16) | 0, inBar = s % 16;
-  if (inBar === 0) for (const n of HOME_CHORDS[bar]) musTone(semi(261.63, n), t, sp * 15, 'sine', 0.05, true, 0.12); // soft chord
-  if (inBar % 4 === 0) musTone(semi(65.41, HOME_BASS[bar] + (inBar % 8 ? 7 : 0)), t, sp * 3.2, 'triangle', 0.26, false, 0.01); // bouncy bass
-  if (inBar % 8 === 0) { const k = musTone(120, t, 0.16, 'sine', 0.45, false, 0.004); k.frequency.exponentialRampToValueAtTime(45, t + 0.14); } // soft kick
-  if (inBar % 4 === 2) musTick(t, 0.1);                                                                                 // shaker
+  // drums: kick - hat - SNARE - hat ... (a dance beat)
+  if (inBar % 8 === 0 || inBar === 10) { const k = musTone(130, t, 0.18, 'sine', 0.7, false, 0.003); k.frequency.exponentialRampToValueAtTime(42, t + 0.15); }
+  if (inBar === 4 || inBar === 12) musSnare(t, 0.42);
+  if (inBar % 2 === 0) musTick(t, inBar % 4 === 2 ? 0.16 : 0.08);
+  // bouncing bass: root / octave on every 8th note
+  if (inBar % 2 === 0) {
+    const f = semi(65.41, HOME_BASS[bar] + (inBar % 4 === 2 ? 12 : 0));
+    musTone(f, t, sp * 1.7, 'triangle', 0.24, false, 0.004);
+    musTone(f * 2, t, sp * 1.2, 'square', 0.035, false, 0.004);
+  }
+  // off-beat chord stabs
+  if (inBar % 4 === 2) for (const n of HOME_CHORDS[bar]) musTone(semi(261.63, n), t, sp * 1.1, 'triangle', 0.045, false, 0.003);
+  // game-console lead melody (square wave = bright and happy, no echo)
   const n = HOME_MEL[s];
-  if (n !== null) {                                                                                                       // pluck melody
-    musTone(semi(523.25, n), t, 0.32, 'triangle', 0.17, true, 0.005);
-    if (!MUS_LITE) musTone(semi(1046.5, n), t, 0.18, 'sine', 0.04, true, 0.005);
+  if (n !== null) {
+    musTone(semi(523.25, n), t, sp * 1.9, 'square', 0.055, false, 0.004);
+    musTone(semi(523.25, n), t, sp * 1.9, 'triangle', 0.1, false, 0.004);
   }
 }
 function musOut(node, wet) { node.connect(MUS.bus); if (wet) node.connect(MUS.send); }
