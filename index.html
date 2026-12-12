@@ -744,6 +744,8 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
 // intro: show for 3 seconds (tap to skip), then fade into the game menu
 (function () {
   var s = document.getElementById('splash'), done = false;
+  // coming back from a game (Home / Leave): no intro, go straight to Create room / Join
+  try { if (sessionStorage.getItem('hs3d-home')) { window.__introDone = true; s.remove(); return; } } catch (e) {}
   function close() { if (done) return; done = true; window.__introDone = true; s.classList.add('out'); setTimeout(function () { s.remove(); }, 700); }
   setTimeout(close, 3000);
   s.addEventListener('click', close);
@@ -4954,6 +4956,7 @@ function heroPose(t) { // run in from the right → turn to the camera → crouc
   return { x: lerp(4.8, 0.35, heroEase(t / 1.7)), ry: lerp(-Math.PI / 2, -0.28, heroEase((t - 1.45) / 0.7)), c: heroEase((t - 1.75) / 0.6) };
 }
 function heroReveal() { if (HERO.revealed) return; HERO.revealed = true; $('hx').classList.add('is-revealed'); }
+try { if (sessionStorage.getItem('hs3d-home')) { sessionStorage.removeItem('hs3d-home'); HERO.t = REVEAL_AT + 1.5; heroReveal(); } } catch (e) {} // back from a game: the page is ready at once
 // the two card thumbnails are crops of the hero's own frame (drawn right after it renders)
 function heroThumbs() {
   HERO.thumbs = true;
@@ -5065,7 +5068,7 @@ $('codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') landscap
 $('addBot').onclick = addBot;
 $('remBot').onclick = removeBot;
 $('startBtn').onclick = () => { if (rulesSeen) startGame(); else showRules(startGame); }; // rules pop up before the first game
-const leave = () => { musSleep(); try { G.peer && G.peer.destroy(); } catch (e) {} location.href = location.pathname; };
+const leave = () => { try { sessionStorage.setItem('hs3d-home', '1'); } catch (e) {} musSleep(); try { G.peer && G.peer.destroy(); } catch (e) {} location.href = location.pathname; };
 // every Leave button asks first (Yes / No popup)
 let askThen = null;
 function ask(title, sub, then) {
