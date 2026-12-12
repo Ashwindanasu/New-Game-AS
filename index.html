@@ -614,6 +614,10 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
 #askYes:active{box-shadow:0 1px 0 #8e1b1b}
 @keyframes askPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @keyframes askFade{from{opacity:0}to{opacity:1}}
+/* 🌙 night games */
+.nightCard .seg button{padding:8px 4px;font-size:13px}
+#hidInd.lit{display:block;background:rgba(255,214,79,.95);color:#111;animation:pulse .35s ease-in-out infinite alternate}
+@media (max-height:540px){.nightCard{padding:10px}.nightCard .seg button{padding:6px 4px;font-size:12px}}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -872,6 +876,10 @@ body.editing #touch .sel{outline:3px solid var(--acc)}
           <div class="sub">🗺 <b style="color:#fff">10 games</b> in <b style="color:#fff">9 places</b> — best player wins 👑</div>
           <div class="chips"><span class="chip">🛍️ Mall</span><span class="chip">🛒 Supermarket</span><span class="chip">🏫 School</span><span class="chip">🏡 Village</span><span class="chip">🚢 Port</span><span class="chip">🏠 House</span><span class="chip">🏢 Office</span><span class="chip">🏨 Hotel</span><span class="chip">🏛 Museum</span></div>
         </div>
+        <div class="card nightCard">
+          <div class="sub" style="margin-bottom:8px">🌙 <b style="color:#fff">Night games</b> — dark map, the seeker has a 🔦 torch</div>
+          <div class="seg" id="nightSeg"><button data-n="off">☀️ Off</button><button data-n="mix">🌗 Every 3rd</button><button data-n="all">🌙 Every game</button></div>
+        </div>
       </div>
       <div class="col">
         <div class="card grow" style="display:flex;flex-direction:column">
@@ -1059,6 +1067,7 @@ const G = {
   lastState: 0, disconnected: false,
   loc: 0, order: null, matchSeed: 0, roundSeed: 0, firstOut: [], nextSeek: [],
   nextNames: [], nextLoc: -1, champ: null, likes: new Set(), likedLocal: false,
+  night: 'mix', nightNow: false,
   mode: 'solo', firstTeam: 0, seekTeam: 0, skips: new Set(), skipN: 0, skipOf: 0, mySkip: false, quietUntil: 0
 };
 const TEAM_NAME = ['Red', 'Blue'], TEAM_ICON = ['🔴', '🔵'];
@@ -1090,7 +1099,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fd3ff);
 scene.fog = new THREE.Fog(0x9fd3ff, 45, 120);
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 300);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x557744, 0.95));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x557744, 0.95);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.35);
 sun.position.set(30, 55, 20);
 sun.castShadow = true;
@@ -1105,6 +1115,85 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+
+/* =========================================================
+   🌙 NIGHT GAMES — the map goes dark, every seeker carries a torch
+   ========================================================= */
+// a fixed set of lights (switched on/off, never added/removed) so phones never re-build shaders mid-game
+const TORCH_N = isTouch ? 2 : 3;
+const torches = [];
+for (let i = 0; i < TORCH_N; i++) {
+  const l = new THREE.SpotLight(0xfff0c8, 0, 26, 0.48, 0.5, 2);
+  const tg = new THREE.Object3D();
+  l.target = tg; scene.add(l, tg); torches.push(l);
+}
+const myGlow = new THREE.PointLight(0x9fb4ff, 0, 6.5, 2); // a little moonlight around YOU so you can see where you walk
+scene.add(myGlow);
+const beamGeo = new THREE.ConeGeometry(2.6, 11, 24, 1, true);
+beamGeo.translate(0, -5.5, 0); beamGeo.rotateX(-Math.PI / 2); // tip at the hand, pointing forward (+z)
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+const NIGHT = { on: false };
+const TORCH_RANGE = 15, TORCH_COS = Math.cos(0.5);
+// is the point (x, z) inside the torch beam of a seeker standing at (sx, sz) facing ry?
+function inBeam(sx, sz, ry, x, z) {
+  const dx = x - sx, dz = z - sz, d = Math.hypot(dx, dz);
+  if (d < 2.2) return true;
+  if (d > TORCH_RANGE) return false;
+  return (dx * Math.sin(ry) + dz * Math.cos(ry)) / d > TORCH_COS;
+}
+// lit by any seeker's torch? (seekers' facing comes from their last move)
+function torchLit(x, z, skipId) {
+  for (const p of G.players.values()) {
+    if (p.role !== 'seeker' || p.gh || p.id === skipId) continue;
+    const sx = p.id === G.myId ? me.x : p.x, sz = p.id === G.myId ? me.z : p.z, ry = p.id === G.myId ? me.ry : p.ry || 0;
+    if (inBeam(sx, sz, ry, x, z)) return true;
+  }
+  return false;
+}
+function setNight(on) {
+  NIGHT.on = on;
+  const L = LOCS[G.loc] || LOCS[0];
+  if (on) {
+    scene.background.setHex(0x05070f); scene.fog.color.setHex(0x05070f); scene.fog.near = 6; scene.fog.far = 52;
+    hemi.intensity = 0.13; hemi.color.setHex(0x8aa0ff); hemi.groundColor.setHex(0x101018);
+    sun.intensity = 0.22; sun.color.setHex(0x8fa8ff);  // moonlight
+    myGlow.intensity = 3.2;
+  } else {
+    scene.background.setHex(L.sky); scene.fog.color.setHex(L.sky); scene.fog.near = 45; scene.fog.far = 120;
+    hemi.intensity = 0.95; hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0x557744);
+    sun.intensity = 1.35; sun.color.setHex(0xffffff);
+    myGlow.intensity = 0;
+    for (const t of torches) t.intensity = 0;
+  }
+}
+const _tp = new THREE.Vector3();
+function updateNight() {
+  const want = inRound() && G.nightNow;
+  if (want !== NIGHT.on) setNight(want);
+  if (!NIGHT.on) return;
+  // the drone flies high: let it see the whole dark map, then close the fog in again
+  scene.fog.far = droneOn() ? lerp(170, 52, clamp(DRONE.t / DRONE.dur, 0, 1)) : 52;
+  myGlow.position.set(me.x, me.y + 2.2, me.z);
+  const mine = G.players.get(G.myId);
+  myGlow.intensity = mine && mine.role === 'seeker' ? 1.1 : 2.3; // hiders see a little around them, the seeker relies on the torch
+  // give the torch lights to the seekers nearest to you (your own torch first)
+  const list = [];
+  for (const p of G.players.values()) {
+    if (p.role !== 'seeker' || p.gh) continue;
+    const a = avatars.get(p.id);
+    if (!a) continue;
+    list.push({ a, d: p.id === G.myId ? -1 : Math.hypot(a.group.position.x - me.x, a.group.position.z - me.z) });
+  }
+  list.sort((u, v) => u.d - v.d);
+  torches.forEach((t, i) => {
+    const it = list[i];
+    if (!it) { t.intensity = 0; return; }
+    const g = it.a.group, ry = g.rotation.y;
+    t.position.set(g.position.x + Math.sin(ry) * 0.35, g.position.y + 1.35, g.position.z + Math.cos(ry) * 0.35);
+    t.target.position.set(g.position.x + Math.sin(ry) * 10, g.position.y + 0.1, g.position.z + Math.cos(ry) * 10);
+    t.intensity = 75;
+  });
+}
 
 /* ---------- materials & textures ---------- */
 const matCache = new Map();
@@ -2231,7 +2320,7 @@ function buildMap(seed, loc = 0) {
   occ = []; RND = mulberry32(seed);
   const L = LOCS[loc];
   MAPSZ = L.size; HALF = MAPSZ / 2;
-  scene.background.setHex(L.sky); scene.fog.color.setHex(L.sky);
+  if (NIGHT.on) setNight(true); else { scene.background.setHex(L.sky); scene.fog.color.setHex(L.sky); }
   L.build();
   // 🙈 markers over the best hiding places (only hiders see them, only during hide time)
   markers.length = 0;
@@ -2658,9 +2747,12 @@ function makeAvatar(p) {
   const tagS = makeTag('😈 ' + p.name + (mine ? ' (You)' : ''), 'rgba(200,0,0,.85)');
   if (mine) { tagN.scale.multiplyScalar(0.7); tagS.scale.multiplyScalar(0.7); } // your own tag is closest to the camera — keep it small
   ch.head.add(hat); g.add(ringM, tagN, tagS);
+  const beam = new THREE.Mesh(beamGeo, beamMat); beam.position.set(0.22, 1.32, 0.3); beam.rotation.x = 0.13; beam.visible = false;
+  const torch = new THREE.Mesh(cgeo('torchB', () => new THREE.CylinderGeometry(0.05, 0.07, 0.3, 10)), mat(0x263238)); torch.rotation.x = Math.PI / 2; torch.position.set(0.22, 1.32, 0.2); torch.visible = false;
+  g.add(beam, torch);
   g.position.set(p.x || 0, p.y || 0, p.z || 0);
   scene.add(g);
-  return { group: g, R: ch, hat, ring: ringM, tagN, tagS, cr: 0, spd: 0, airT: 0, px: g.position.x, py: g.position.y, pz: g.position.z,
+  return { group: g, R: ch, hat, ring: ringM, tagN, tagS, beam, torch, cr: 0, spd: 0, airT: 0, px: g.position.x, py: g.position.y, pz: g.position.z,
     name: p.name, color: p.color, look: p.look, tk };
 }
 function updateAvatars(dt) {
@@ -2710,11 +2802,13 @@ function updateAvatars(dt) {
     }
     a.R.group.visible = !dg;
     a.hat.visible = a.ring.visible = seeker;
+    a.beam.visible = a.torch.visible = NIGHT.on && seeker && !p.gh;
     a.tagN.visible = !seeker; a.tagS.visible = seeker;
     if (dg) { a.tagN.position.y = 2.2; if (p.id !== G.myId && myRole === 'seeker') a.tagN.visible = false; }
     // everyone's name is shown — except a hider tucked into a hiding place doesn't give the spot away to seekers
     if (!seeker && p.id !== G.myId && myRole === 'seeker' && G.phase === 'seek' &&
         hiddenHow({ x: gp.x, y: gp.y, z: gp.z, crouch: !!crouching, dg })) a.tagN.visible = false;
+    if (NIGHT.on && !seeker && p.id !== G.myId && myRole === 'seeker' && !torchLit(gp.x, gp.z)) a.tagN.visible = false;
   }
   for (const [id, a] of avatars) if (!G.players.has(id)) { scene.remove(a.group); avatars.delete(id); }
 }
@@ -2806,7 +2900,7 @@ function startDrone() {
   const my = myPlayer();
   if (!my || (my.role === 'seeker' && !my.gh) || matchMedia('(prefers-reduced-motion: reduce)').matches) { DRONE.dur = 0; return; }
   DRONE.t = 0; DRONE.dur = 3.8;
-  $('drLbl').textContent = `Game ${G.round} / ${CFG.GAMES}`;
+  $('drLbl').textContent = `${G.nightNow ? '🌙 Night game · ' : ''}Game ${G.round} / ${CFG.GAMES}`;
   $('drName').textContent = locLabel(G.loc);
   $('drSub').textContent = teamMode() ? `${TEAM_ICON[G.seekTeam]} ${TEAM_NAME[G.seekTeam]} team seeks • ${TEAM_ICON[1 - G.seekTeam]} ${TEAM_NAME[1 - G.seekTeam]} team hides` : `${CFG.HIDE} seconds to hide — go!`;
   $('drone').className = 'on';
@@ -2830,6 +2924,7 @@ function canSee(a, b) {
   const dx = b.x - a.x, dy = (b.y + (b.cr ? 0.6 : 1.2)) - (a.y + 1.5), dz = b.z - a.z;
   const dist = Math.hypot(dx, dy, dz);
   if (dist < 0.01) return true;
+  if (NIGHT.on && !inBeam(a.x, a.z, a.ry || 0, b.x, b.z)) return false; // 🌙 only what the torch lights up
   if (b.dg && (!b.mv || dist > 5)) return false; // a still object doesn't look like a player
   if (dist > 4) for (const [bx, bz, br] of bushes) if (Math.hypot(b.x - bx, b.z - bz) < br * 0.8 && b.y < 0.5) return false;
   if (dist > 2.5) for (const z of hideZones) if (inZone(b, z) && !inZone(a, z)) return false;
@@ -3024,7 +3119,7 @@ function sendState() {
   const ns = (G.nextSeek || []).map((id) => G.players.get(id)).filter(Boolean).map((p) => p.name);
   const nl = G.order && G.round < CFG.GAMES ? G.order[G.round] : -1;
   broadcast({ t: 's', ph: G.phase, tl: Math.round(G.timeLeft * 10) / 10, rd: G.round, win: G.win, pl,
-    sd: G.roundSeed, loc: G.loc, ns, nl, ch: G.champ, lk: [...G.likes], md: G.mode, st: G.seekTeam, sk: G.skips.size, so: humanCount() });
+    sd: G.roundSeed, loc: G.loc, ns, nl, ch: G.champ, lk: [...G.likes], nt: G.night, nn: G.nightNow ? 1 : 0, md: G.mode, st: G.seekTeam, sk: G.skips.size, so: humanCount() });
   if (G.phase === 'lobby') renderLobby();
   if (G.phase === 'final') renderFinal();
 }
@@ -3055,6 +3150,7 @@ function startRound() {
   G.loc = G.order[(G.round - 1) % G.order.length];
   G.roundSeed = ((G.matchSeed + G.round * 7919) | 0) || 1;
   G.skips = new Set();
+  G.nightNow = G.night === 'all' || (G.night === 'mix' && G.round % 3 === 0); // 🌙 every 3rd game is a night game
   fadeFlash();
   buildMap(G.roundSeed, G.loc);
   // team mode: the two teams take turns — one whole team seeks, the other hides
@@ -3072,7 +3168,7 @@ function startRound() {
     p.x = s[0]; p.z = s[1]; p.y = 0; p.cr = 0; p.dg = ''; p.gh = 0; p.dn = 0;
     if (p.bot) Object.assign(p, { vy: 0, onGround: true, tgt: null, chase: null, stuck: 0, bias: null, mem: 0, crouch: false, dgWant: '' });
   }
-  broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r });
+  broadcast({ t: 'round', rd: G.round, sd: G.roundSeed, loc: G.loc, sp, r, nn: G.nightNow ? 1 : 0 });
   teleport(sp[G.myId]);
   setPhase('hide', CFG.HIDE);
 }
@@ -3222,7 +3318,7 @@ function clientOnData(d) {
       break;
     }
     case 'round': {
-      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false;
+      G.round = d.rd; G.loc = d.loc | 0; G.mySkip = false; G.nightNow = !!d.nn;
       if (d.sd) { fadeFlash(); buildMap(d.sd, d.loc); }
       for (const id in d.r || {}) { const p = G.players.get(id); if (p) p.role = d.r[id]; }
       if (d.sp && d.sp[G.myId]) teleport(d.sp[G.myId]);
@@ -3237,6 +3333,7 @@ function applyState(d) {
   G.timeLeft = d.tl; G.round = d.rd; G.win = d.win;
   G.loc = d.loc | 0; G.nextNames = d.ns || []; G.nextLoc = d.nl == null ? -1 : d.nl;
   G.champ = d.ch || null; G.likes = new Set(d.lk || []);
+  G.night = ['off', 'mix', 'all'].includes(d.nt) ? d.nt : 'mix'; G.nightNow = !!d.nn;
   G.mode = d.md === 'team' ? 'team' : 'solo'; G.seekTeam = d.st ? 1 : 0; G.skipN = d.sk | 0; G.skipOf = d.so | 0;
   if (d.sd && d.ph !== 'lobby' && d.ph !== 'final') buildMap(d.sd, d.loc);
   const seen = new Set();
@@ -3310,12 +3407,12 @@ function onPhaseChange(old, ph) {
   const role = myPlayer() && myPlayer().role;
   if (ph === 'hide') {
     const where = `
-📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}`;
+📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}${G.nightNow ? ' • 🌙 NIGHT' : ''}`;
     if (role === 'seeker') { /* the eyes-closed screen already shows this */ }
     else toast('🙈 HIDE! Find a good spot fast!' + where, '#7CFC9A');
     beep(520, 0.2);
   } else if (ph === 'seek') {
-    toast(role === 'seeker' ? '😈 GO! Catch them all!' : '⚠️ The seeker is coming!', '#ffcc33');
+    toast(G.nightNow ? (role === 'seeker' ? '🔦 GO! Find them with your torch!' : '🌙 Stay out of the torch light!') : role === 'seeker' ? '😈 GO! Catch them all!' : '⚠️ The seeker is coming!', '#ffcc33');
     beep(880, 0.25, 'square', 0.05);
   } else if (ph === 'end') {
     G.mySkip = false;
@@ -3328,13 +3425,14 @@ function onPhaseChange(old, ph) {
 let lobbySig = '';
 function renderLobby() {
   const list = [...G.players.values()], team = teamMode();
-  const sig = [G.roomCode, G.isHost, G.mode, G.myId, list.map((p) => p.id + p.name + p.color + p.look + (p.team ? 1 : 0)).join(',')].join('|');
+  const sig = [G.roomCode, G.isHost, G.mode, G.night, G.myId, list.map((p) => p.id + p.name + p.color + p.look + (p.team ? 1 : 0)).join(',')].join('|');
   if (sig === lobbySig) return;
   lobbySig = sig;
   $('lobbyCode').textContent = G.roomCode;
   $('pCount').textContent = list.length;
   const hostId = CFG.PREFIX + G.roomCode;
   for (const b of $('modeSeg').children) { b.classList.toggle('sel', b.dataset.m === G.mode); b.disabled = !G.isHost && b.dataset.m !== G.mode; }
+  for (const b of $('nightSeg').children) { b.classList.toggle('sel', b.dataset.n === G.night); b.disabled = !G.isHost && b.dataset.n !== G.night; }
   const row = (p) => {
     const tags = [];
     if (p.id === hostId) tags.push('host');
@@ -3369,6 +3467,11 @@ $('modeSeg').addEventListener('click', (e) => {
   const list = [...G.players.values()];
   if (teamMode() && list.length > 1 && list.every((p) => (p.team ? 1 : 0) === (list[0].team ? 1 : 0))) shuffleTeams(); // everyone on one side → split them
   lobbySig = ''; sendState();
+});
+$('nightSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-n]');
+  if (!b || !G.isHost || G.phase !== 'lobby') return;
+  G.night = b.dataset.n; lobbySig = ''; sendState();
 });
 function shuffleTeams() {
   const list = [...G.players.values()];
@@ -3705,11 +3808,12 @@ function updateHud(dt) {
   const hidState = !hiderNow ? '' : how ? 'yes' : 'no';
   const nq = hiderNow && !me.dg ? nearestProp(me) : null;
   const dgTip = nq ? ` — ${isTouch ? 'tap 🎭' : 'press E'} to become a ${propName(nq.code)}` : '';
-  const hidText = hidState === 'yes' ? '✅ HIDDEN — ' + how : hidState === 'no' ? (G.phase === 'hide' ? '👀 Not hidden yet' + (dgTip || ' — go to a 🙈 spot!') : '👀 Not hidden!' + dgTip) : '';
+  const lit = hiderNow && NIGHT.on && G.phase === 'seek' && torchLit(me.x, me.z, G.myId);
+  const hidText = lit ? '🔦 You are in the TORCH LIGHT — move!' : hidState === 'yes' ? '✅ HIDDEN — ' + how : hidState === 'no' ? (G.phase === 'hide' ? '👀 Not hidden yet' + (dgTip || ' — go to a 🙈 spot!') : '👀 Not hidden!' + dgTip) : '';
   const dgB = $('dgBtn');
   dgB.classList.toggle('hidden', !(hiderNow && (me.dg || nq)));
   dgB.classList.toggle('on', !!me.dg);
-  if (hidEl.dataset.s !== hidState + hidText) { hidEl.dataset.s = hidState + hidText; hidEl.className = hidState; hidEl.textContent = hidText; }
+  if (hidEl.dataset.s !== hidState + hidText) { hidEl.dataset.s = hidState + hidText; hidEl.className = lit ? 'lit' : hidState; hidEl.textContent = hidText; }
   stamEl.style.width = (me.stamina * 100).toFixed(0) + '%';
   hudAcc += dt;
   if (hudAcc < 0.1) return;
@@ -3721,14 +3825,14 @@ function updateHud(dt) {
   rb.className = seeker ? 'role-seeker' : 'role-hider';
   $('danceBtn').classList.toggle('on', !!me.dance);
   $('roomInfo').textContent = `Room ${G.roomCode} • Game ${G.round}/${CFG.GAMES} • ${locLabel(G.loc)}`;
-  $('blindLoc').textContent = `📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}`;
+  $('blindLoc').textContent = `📍 ${locLabel(G.loc)} • Game ${G.round}/${CFG.GAMES}${G.nightNow ? ' • 🌙 Night — you get a torch' : ''}`;
   const sec = Math.max(0, Math.ceil(G.timeLeft));
   $('timer').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   $('timer').classList.toggle('warn', G.phase !== 'end' && sec <= 10);
   if (G.phase === 'hide' && sec !== lastSec && sec <= 5 && sec > 0) beep(440, 0.08);
   if (G.phase === 'seek' && sec !== lastSec && sec <= 10 && sec > 0) beep(700, 0.05, 'triangle', 0.04);
   lastSec = sec;
-  $('phaseLbl').textContent = { hide: '🙈 Hide time', seek: '😈 Seek time', end: 'Round over' }[G.phase];
+  $('phaseLbl').textContent = (G.nightNow && G.phase !== 'end' ? '🌙 ' : '') + { hide: 'Hide time', seek: 'Seek time', end: 'Round over' }[G.phase];
   const tt = teamMode() ? teamTotals() : null;
   $('counts').textContent = tt ? `🔴 Red ${tt[0]} — 🔵 Blue ${tt[1]} • ${TEAM_ICON[G.seekTeam]} seeks • 🙈 ${countRole('hider')} left`
     : `🙈 ${countRole('hider')} hiding • 😈 ${countRole('seeker')} seeking • 📍 ${locLabel(G.loc)}`;
@@ -3889,6 +3993,7 @@ function renderRules() {
     r('🎭', `<b>Disguise</b>: stand next to an object (chair, box, vase, barrel…) and ${isTouch ? 'tap <b>🎭</b>' : 'press <b>E</b>'} to turn into it. Stay still — a moving object looks suspicious!`) +
     r('👻', 'Red screen edges + <b>faster ghost music</b> = a seeker is close. Run!') +
     r('👥', '<b>Teams</b> (host picks it in the room): 🔴 Red vs 🔵 Blue take turns — one team seeks, the other hides. Caught = out until the next game. Tap <b>⇄</b> to swap teams.') +
+    r('🌙', '<b>Night games</b>: the map goes dark and every seeker carries a <b>🔦 torch</b>. Hiders — stay out of the beam!') +
     r('💃', `${isTouch ? 'Tap <b>💃</b>' : 'Press <b>B</b>'} to <b>dance</b> any time. Moving stops it.`) +
     '<div class="rulesSec">Controls</div>' + ctl;
 }
@@ -4329,6 +4434,7 @@ function loop() {
   }
   updateDrone(dt);
   updateAvatars(dt);
+  updateNight();
   updateCamera();
   drawFx(dt);
   updateHud(dt);
