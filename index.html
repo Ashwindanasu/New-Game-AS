@@ -695,6 +695,31 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
 @media (max-height:540px){.shopItem{padding:6px 3px}.shopItem i{font-size:22px}#avTabs .tab{padding:7px 3px;font-size:11px}}
 /* ⛈️ lightning flash */
 #wxFlash{position:fixed;inset:0;z-index:4;pointer-events:none;background:#eef4ff;opacity:0}
+/* 🎮 touch buttons: a neat grid with equal gaps (move / resize them any time in Settings › Game)
+   bottom row:  DANCE  CROUCH  [ JUMP ]
+   row above:   CHAT  TAUNT  DISGUISE  RUN            */
+#touch .tbtn{width:64px;height:64px}
+#touch .tbtn.big{width:80px;height:80px}
+#jumpBtn{right:calc(22px + var(--sr));bottom:calc(22px + var(--sb))}
+#crouchBtn{right:calc(118px + var(--sr));bottom:calc(30px + var(--sb))}
+#danceBtn{right:calc(198px + var(--sr));bottom:calc(30px + var(--sb))}
+#runBtn{right:calc(30px + var(--sr));bottom:calc(118px + var(--sb))}
+#dgBtn{right:calc(118px + var(--sr));bottom:calc(118px + var(--sb))}
+#tauntBtn{right:calc(198px + var(--sr));bottom:calc(118px + var(--sb))}
+#chatBtn{right:calc(278px + var(--sr));bottom:calc(118px + var(--sb))}
+#qcPanel{right:calc(354px + var(--sr));bottom:calc(110px + var(--sb))}
+@media (max-height:540px){
+  #touch .tbtn{width:56px;height:56px}
+  #touch .tbtn.big{width:70px;height:70px}
+  #jumpBtn{right:calc(14px + var(--sr));bottom:calc(14px + var(--sb))}
+  #crouchBtn{right:calc(96px + var(--sr));bottom:calc(21px + var(--sb))}
+  #danceBtn{right:calc(164px + var(--sr));bottom:calc(21px + var(--sb))}
+  #runBtn{right:calc(21px + var(--sr));bottom:calc(96px + var(--sb))}
+  #dgBtn{right:calc(96px + var(--sr));bottom:calc(96px + var(--sb))}
+  #tauntBtn{right:calc(164px + var(--sr));bottom:calc(96px + var(--sb))}
+  #chatBtn{right:calc(232px + var(--sr));bottom:calc(96px + var(--sb))}
+  #qcPanel{right:calc(300px + var(--sr));bottom:calc(90px + var(--sb))}
+}
 </style>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="importmap">
@@ -5223,6 +5248,7 @@ const BTN_IDS = ['joy', 'jumpBtn', 'crouchBtn', 'runBtn', 'dgBtn', 'danceBtn', '
 const BTN_NAMES = { joy: 'JOYSTICK', jumpBtn: 'JUMP', crouchBtn: 'CROUCH', runBtn: 'RUN', dgBtn: 'DISGUISE', danceBtn: 'DANCE', tauntBtn: 'TAUNT', chatBtn: 'CHAT' };
 let BTNS = {};
 try { BTNS = JSON.parse(localStorage.getItem('hs3d-btns') || '{}') || {}; } catch (e) { BTNS = {}; }
+if (localStorage.getItem('hs3d-btns-v') !== '2') { BTNS = {}; localStorage.removeItem('hs3d-btns'); localStorage.setItem('hs3d-btns-v', '2'); } // new neat layout
 let editing = false, beSel = null, beDrag = null, beTouchHidden = false;
 function applyBtn(id) {
   const el = $(id), c = BTNS[id];
