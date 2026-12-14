@@ -1,7 +1,7 @@
 // Service worker: makes the game installable as an app.
 // Network first (so a new version on GitHub shows up straight away), the saved copy only when offline.
-const CACHE = 'hideseek3d-v1';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png'];
+const CACHE = 'hideseek3d-v2';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './icon-maskable-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
