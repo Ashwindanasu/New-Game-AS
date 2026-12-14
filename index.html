@@ -3793,8 +3793,9 @@ const beaconMat = new THREE.SpriteMaterial({ map: canvasTex(128, 192, (x) => { /
   x.beginPath(); x.moveTo(40, 70); x.lineTo(88, 70); x.lineTo(88, 120); x.lineTo(116, 120); x.lineTo(64, 184); x.lineTo(12, 120); x.lineTo(40, 120); x.closePath();
   x.fillStyle = '#ffd400'; x.fill(); x.lineWidth = 8; x.strokeStyle = '#b34700'; x.stroke();
 }), depthTest: false, depthWrite: false, transparent: true });
-// while seeking it loops: 6s quiet → 8s music from every hider (+ ⬇ arrow over them, through walls) → 6s quiet → …
-const BEACON = { quiet: 6, play: 8, bar: 1.2, wasOn: false, nextBar: 0, bars: 0, t: 0, pool: [] };
+// while seeking it loops: 20s quiet → 8s music from every hider (+ ⬇ arrow over them, through walls) → 20s quiet → …
+// e.g. 2:00 seek → music 1:40–1:32, 1:12–1:04, 0:44–0:36, 0:16–0:08
+const BEACON = { quiet: 20, play: 8, bar: 1.2, wasOn: false, nextBar: 0, bars: 0, t: 0, pool: [] };
 function updateBeacon(dt, tm) {
   const my = myPlayer();
   let on = false;
