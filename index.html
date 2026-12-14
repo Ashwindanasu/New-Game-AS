@@ -807,7 +807,7 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
     <div class="hxCopy">
       <div class="eyebrow mono rv" style="--d:1"><span></span>Online 3D · 2–<i data-cfg="players" style="font-style:normal">10</i> players</div>
       <h1 class="rv" style="--d:2">Hide where they'll <em>never</em> look</h1>
-      <p class="lede rv" style="--d:3">Run, crouch, slip into a closet — or turn into a chair. One seeker, <span data-cfg="places">9</span> places, and the music speeds up when they get close.</p>
+      <p class="lede rv" style="--d:3">Run, crouch, slip into a closet — or turn into a chair. One seeker, <span data-cfg="places">9</span> places, and every 20 seconds the hiders cry 😭 — so listen closely.</p>
       <div class="rv" style="--d:4">
         <label class="field"><span class="mono">Player name</span><input id="nameIn" maxlength="14" placeholder="Enter your name" autocomplete="off" /></label>
         <div class="ctaRow">
@@ -854,7 +854,7 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
           <div class="kicker mono"><b>02</b> Field notes — how to hide</div>
           <h2>Wait, read the room, then <em>vanish</em> in one clean move</h2>
         </div>
-        <p class="up" style="--dl:120ms">Every round starts the same way: the seeker counts with eyes closed and you get <span data-cfg="hide">30</span> seconds. The best hiders don't run the furthest — they pick the spot nobody checks, stay still, and listen for the music.</p>
+        <p class="up" style="--dl:120ms">Every round starts the same way: the seeker counts with eyes closed and you get <span data-cfg="hide">30</span> seconds. The best hiders don't run the furthest — they pick the spot nobody checks, stay still — but every 20 seconds you cry 😭 and the seeker can hear it.</p>
       </div>
 
       <div class="bento">
@@ -888,8 +888,8 @@ body.replaying #hud,body.replaying #touch,body.replaying #qcPanel{visibility:hid
         <article class="note wide up" style="--dl:120ms">
           <div>
             <div class="idx mono">Note 04 · Stillness</div>
-            <h3 style="margin:12px 0">The ghost music <em>knows</em></h3>
-            <p>When a seeker comes close the screen edges glow red and the music speeds up. Don't run — stay still and let them walk past.</p>
+            <h3 style="margin:12px 0">The red glow <em>knows</em></h3>
+            <p>When a seeker comes close the screen edges glow red. Don't run — stay still and let them walk past.</p>
           </div>
           <svg class="eye" viewBox="0 0 150 150" aria-hidden="true">
             <g class="ring"><circle cx="75" cy="75" r="66" fill="none" stroke="#10201F" stroke-opacity=".25" stroke-dasharray="2 7"/></g>
@@ -3510,13 +3510,14 @@ function fxBits(p) {
 }
 const trapList = () => (G.isHost ? G.traps.map((t) => [t.id, r2(t.x), r2(t.z), r2(t.y)]) : G.trapsL);
 const decoyList = () => (G.isHost ? G.decoys.map((d) => [d.id, d.owner, r2(d.x), r2(d.y), r2(d.z), r2(d.ry)]) : G.decoysL);
+const CRY_EVERY = 20; // seconds between cries
 function funEvent(d) { broadcast(Object.assign({ t: 'fx' }, d)); onFun(d); }
 
 /* ----- host ----- */
 function spawnBox() { const s = randomFreeSpot(5); G.boxes.push([++funSeq, s[0], 0, s[1]]); }
 function funRoundStart() {
   G.boxes = []; G.traps = []; G.decoys = []; G.boxWait = [];
-  for (const p of G.players.values()) { p.pu = {}; p.tnN = 0; p.tnAt = -99; p.decoyT = null; p.jl = 0; p.safeU = 0; p.rescue = Math.random() < 0.6; }
+  for (const p of G.players.values()) { p.pu = {}; p.tnN = 0; p.tnAt = -99; p.decoyT = null; p.jl = 0; p.safeU = 0; p.rescue = Math.random() < 0.6; p.cryAt = null; }
   G.jail = teamMode() ? pickJail() : null;
   const n = clamp(Math.round(HALF / 6), 5, 9);
   for (let i = 0; i < n; i++) spawnBox();
@@ -3577,6 +3578,11 @@ function funHost(dt) {
       funEvent({ k: 'free', id: r.id, ids: jailed.map((p) => p.id), n: jailed.length });
       sendState();
     }
+  }
+  if (ph === 'seek') for (const p of list) { // 😭 every 20 seconds each hider cries (emoji over the head + a crying tune the seeker can hear)
+    if (p.role !== 'hider' || p.gh || p.jl) { p.cryAt = null; continue; }
+    if (p.cryAt == null) p.cryAt = t + Math.random() * 3; // small random start so they don't all cry at the same moment
+    else if (t - p.cryAt >= CRY_EVERY) { p.cryAt = t; funEvent({ k: 'cry', id: p.id }); }
   }
   if (ph === 'seek') for (const p of list) if (p.bot && p.role === 'hider' && !p.gh && Math.random() < dt / 16) { // bots taunt when the seeker is far away
     let sd = 1e9;
@@ -3654,6 +3660,10 @@ function onFun(d) {
     else if (mine) { toast(`🔓 You freed ${d.n} teammate${d.n > 1 ? 's' : ''}! +2 points`, '#7CFC9A'); G.myFree = (G.myFree || 0) + 1; }
     if (p) addFeed(`🔓 ${p.name} broke the jail — ${d.n} free!`);
     sfxPower(null);
+  } else if (d.k === 'cry') {
+    if (a) cryEmoji(a);
+    crySound(mine ? null : pos, mine);
+    if (mine) toast('😭 You are crying! The seeker can hear you…', '#90caf9');
   } else if (d.k === 'caught' && mine) startReplay(d.v);
 }
 
@@ -3697,6 +3707,33 @@ function tauntSound(pos) { // "na-na na-na naa" + a cartoon boing
     sfxNote(out, f, k, d * 0.95, 'square', 0.06); sfxNote(out, f / 2, k, d * 0.95, 'triangle', 0.09); k += d;
   }
   sfxNote(out, 200, k, 0.4, 'sine', 0.2, 700);
+}
+function crySound(pos, mine) { // a little "waah-waah" crying tune that comes from the hider
+  const out = sfxOut(pos, 45, mine ? 0.6 : 1);
+  if (!out) return;
+  let k = actx.currentTime + 0.02;
+  for (const [f, d] of [[660, 0.42], [560, 0.5], [660, 0.42], [520, 0.75]]) { // sad falling "waaah"
+    const o = actx.createOscillator(), g = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.06, k); o.frequency.exponentialRampToValueAtTime(f * 0.86, k + d);
+    lfo.frequency.value = 7; lg.gain.value = f * 0.025; lfo.connect(lg).connect(o.frequency); // sobbing wobble
+    g.gain.setValueAtTime(0.0001, k); g.gain.exponentialRampToValueAtTime(0.16, k + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, k + d);
+    o.connect(g).connect(out); o.start(k); lfo.start(k); o.stop(k + d + 0.03); lfo.stop(k + d + 0.03);
+    sfxNote(out, f * 2, k, d * 0.8, 'sine', 0.03);
+    k += d + 0.06;
+  }
+  for (let i = 0; i < 3; i++) sfxNote(out, 900, k + i * 0.16, 0.1, 'sine', 0.07, 600); // sniff sniff sniff
+}
+const BEACON_PHRASES = [
+  [[1047, 0.14], [1319, 0.14], [1568, 0.14], [2093, 0.22], [1568, 0.14], [1760, 0.3]],
+  [[1760, 0.14], [1568, 0.14], [1319, 0.14], [1568, 0.22], [1175, 0.14], [1047, 0.3]],
+];
+function beaconTune(pos, mine, n = 0) { // 🎵 one bar of a music-box jingle that comes from the hider
+  const out = sfxOut(pos, 60, mine ? 0.45 : 1);
+  if (!out) return;
+  let k = actx.currentTime + 0.02;
+  for (const [f, d] of BEACON_PHRASES[n % BEACON_PHRASES.length]) {
+    sfxNote(out, f, k, d * 1.6, 'sine', 0.11); sfxNote(out, f / 2, k, d * 1.2, 'triangle', 0.06); k += d;
+  }
 }
 function sfxPop() { const out = sfxOut(null, 1, 1); if (out) sfxNote(out, 620, actx.currentTime + 0.01, 0.09, 'sine', 0.07, 1250); }
 function sfxPower(pos) {
@@ -3747,6 +3784,52 @@ const pingMat = new THREE.SpriteMaterial({ map: canvasTex(128, 128, (x) => {
   x.lineWidth = 10; x.strokeStyle = '#fff'; x.stroke();
   x.fillStyle = '#fff'; x.font = '900 64px Manrope,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 64, 68);
 }), depthTest: false, depthWrite: false, transparent: true });
+const beaconMat = new THREE.SpriteMaterial({ map: canvasTex(128, 192, (x) => { // ⬇ music arrow over a hider's head
+  x.font = '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('🎵', 64, 34);
+  x.beginPath(); x.moveTo(40, 70); x.lineTo(88, 70); x.lineTo(88, 120); x.lineTo(116, 120); x.lineTo(64, 184); x.lineTo(12, 120); x.lineTo(40, 120); x.closePath();
+  x.fillStyle = '#ffd400'; x.fill(); x.lineWidth = 8; x.strokeStyle = '#b34700'; x.stroke();
+}), depthTest: false, depthWrite: false, transparent: true });
+// while seeking it loops: 6s quiet → 8s music from every hider (+ ⬇ arrow over them, through walls) → 6s quiet → …
+const BEACON = { quiet: 6, play: 8, bar: 1.2, wasOn: false, nextBar: 0, bars: 0, t: 0, pool: [] };
+function updateBeacon(dt, tm) {
+  const my = myPlayer();
+  let on = false;
+  if (G.phase === 'seek') {
+    const e = Math.max(0, CFG.SEEK - G.timeLeft) % (BEACON.quiet + BEACON.play);
+    on = e >= BEACON.quiet;
+    BEACON.t = on ? BEACON.quiet + BEACON.play - e : 0; // seconds of music left
+  } else BEACON.t = 0;
+  if (on && !BEACON.wasOn) {
+    BEACON.nextBar = 0; BEACON.bars = 0;
+    if (my && my.role === 'hider' && !my.gh) toast('🎵 Your music is playing — the seeker can hear you!', '#ffd400');
+    else if (my && my.role === 'seeker') toast('🎵 Hiders are singing — follow the ⬇ arrows!', '#ffd400');
+  }
+  BEACON.wasOn = on;
+  if (on && BEACON.t > 0.6 && (BEACON.nextBar -= dt) <= 0) { // play the next bar from where each hider is right now
+    BEACON.nextBar = BEACON.bar;
+    for (const p of G.players.values()) if (p.role === 'hider' && !p.gh) {
+      const a = avatars.get(p.id), mine = p.id === G.myId;
+      beaconTune(mine ? null : (a ? a.group.position : p), mine, BEACON.bars);
+    }
+    BEACON.bars++;
+  }
+  let i = 0;
+  if (on) for (const p of G.players.values()) {
+    if (p.role !== 'hider' || p.gh) continue;
+    const a = avatars.get(p.id);
+    if (!a) continue;
+    let s = BEACON.pool[i];
+    if (!s) { s = new THREE.Sprite(beaconMat.clone()); s.renderOrder = 13; scene.add(s); BEACON.pool[i] = s; }
+    const gp = a.group.position, k = Math.min(1, (BEACON.play - BEACON.t) * 6);
+    s.visible = true;
+    s.scale.set(1.2 * k, 1.8 * k, 1);
+    s.position.set(gp.x, gp.y + 4.1 + Math.abs(Math.sin(tm * 6)) * 0.45, gp.z);
+    s.material.opacity = Math.min(1, BEACON.t * 2);
+    i++;
+  }
+  for (; i < BEACON.pool.length; i++) BEACON.pool[i].visible = false;
+}
 const bubTex = new Map();
 function bubble(a, text, taunt) {
   if (!a.bub) { a.bub = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); a.bub.renderOrder = 6; a.group.add(a.bub); }
@@ -3765,6 +3848,14 @@ function bubble(a, text, taunt) {
   }
   a.bub.material.map = tex; a.bub.material.needsUpdate = true;
   a.bub.position.y = 3.0; a.bubT = 2.6;
+}
+const cryMat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, map: canvasTex(256, 256, (x) => {
+  x.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('😭', 128, 140);
+}) });
+function cryEmoji(a) {
+  if (!a.cry) { a.cry = new THREE.Sprite(cryMat.clone()); a.cry.renderOrder = 7; a.group.add(a.cry); }
+  a.cryT = 3.2;
 }
 function makeDecoy(d) {
   const p = G.players.get(d[1]) || { name: '?', color: COLORS[0], look: DEFAULT_LOOK };
@@ -3801,12 +3892,22 @@ function updateFun(dt) {
     const frozen = !!(fx & 4) && show;                    // 🧊 an ice block
     if (frozen && !a.ice) { a.ice = new THREE.Mesh(iceGeo, iceMat); a.ice.position.y = 1.05; a.group.add(a.ice); }
     if (a.ice) a.ice.visible = frozen;
+    if (a.cry) {                                          // 😭 crying emoji: pops in, bobs, then fades
+      a.cryT -= dt;
+      a.cry.visible = a.cryT > 0 && show;
+      if (a.cry.visible) {
+        const k = Math.min(1, (3.2 - a.cryT) * 6), sc = 1.25 * (0.4 + 0.6 * k) * (1 + 0.06 * Math.sin(tm * 14));
+        a.cry.scale.set(sc, sc, 1); a.cry.position.y = 3.05 + (a.bub && a.bub.visible ? 0.9 : 0) + Math.sin(tm * 5) * 0.08;
+        a.cry.material.opacity = Math.min(1, a.cryT * 2);
+      }
+    }
     if (a.bub) {                                          // 💬 speech bubble pops in, then fades away
       a.bubT -= dt;
       a.bub.visible = a.bubT > 0 && show;
       if (a.bub.visible) { const k = Math.min(1, (2.6 - a.bubT) * 7); a.bub.scale.set(2.7 * (0.55 + 0.45 * k), 0.84 * (0.55 + 0.45 * k), 1); a.bub.material.opacity = Math.min(1, a.bubT * 2.5); }
     }
   }
+  updateBeacon(dt, tm);
 }
 
 /* ----- 🎬 "how you got caught": the last 3 seconds, seen over the seeker's shoulder ----- */
@@ -4534,8 +4635,9 @@ function musTick(t, v) {
 }
 // music always plays: (re)start the audio engine on any tap / key / click if the browser paused it
 function musWanted() {
-  if (G.phase === 'end' || (G.phase === 'final' && performance.now() < G.quietUntil)) return 'quiet';
-  return inRound() ? 'game' : 'menu';
+  // while playing a game = no music at all (only the sound effects); home page / lobby / settings = home song
+  if (G.phase === 'end' || G.phase === 'final' || inRound()) return 'quiet';
+  return 'menu';
 }
 function musWake() {
   if (document.hidden) return;
@@ -4880,7 +4982,8 @@ function renderRules() {
     r('🏆', 'Survive until the timer ends: <b>+3 points</b>. Each catch: <b>+1 point</b>.') +
     r('🗺', `<b>${CFG.GAMES} games</b> in ${LOCS.length} places. The first player caught is the next seeker. Most points wins 👑`) +
     r('🎭', `<b>Disguise</b>: stand next to an object (chair, box, vase, barrel…) and ${isTouch ? 'tap <b>🎭</b>' : 'press <b>E</b>'} to turn into it. Stay still — a moving object looks suspicious!`) +
-    r('👻', 'Red screen edges + <b>faster ghost music</b> = a seeker is close. Run!') +
+    r('👻', '<b>Red screen edges</b> = a seeker is close. Run!') +
+    r('😭', 'Every <b>20 seconds</b> each hider <b>cries</b> — a 😭 pops over their head and the seeker can <b>hear</b> where they are. Change your spot after you cry!') +
     r('👥', '<b>Teams</b> (host picks it in the room): 🔴 Red vs 🔵 Blue take turns — one team seeks, the other hides. Caught = out until the next game. Tap <b>⇄</b> to swap teams.') +
     r('🌙', '<b>Night games</b>: the map goes dark and every seeker carries a <b>🔦 torch</b>. Hiders — stay out of the beam!') +
     r('🔒', '<b>Jail break</b> (Teams): caught players go to <b>jail</b>. Run into the jail to <b>free your whole team</b> (+2 points)!') +
